@@ -1,0 +1,294 @@
+I'll dig into the actual research on why interface conventions work the way they do, then write you the full document in chat.Here it is. Written to stand on its own — you can paste this straight into NotebookLM without any of our conversation for context.
+
+---
+
+# Information Architecture for a GEO Product: What to Copy, What Not to Copy, and Why
+
+## Part 1: What this document is for
+
+You're building a product that tracks how brands show up in AI-generated answers — ChatGPT, Claude, Perplexity, Gemini, Google's AI Overviews. There are already a lot of tools doing this. Profound, Peec AI, Otterly, Scrunch, and roughly a dozen more.
+
+You've been told two things that seem to contradict each other:
+
+1. Don't copy your competitors, or you'll just be a worse version of them.
+2. Copy your competitors' structure, because conventions exist for a reason.
+
+Both are true. They apply to different things. This document explains exactly which is which, and why, so you stop feeling torn.
+
+"Information architecture" — I'll call it **structure** from here on — just means: what pages exist, what's on them, what's in the menu, and how someone gets from a number to the reason behind that number. It's the skeleton. Not the fonts, not the colours, not the mood.
+
+---
+
+## Part 2: The single idea that makes everything else obvious
+
+**Copy the things you can test. Don't copy the things you can't.**
+
+That's it. Everything below follows from this.
+
+**Structure is testable.** You put a person in front of your product and give them a task. Did they find it? Did they get stuck? Where? You get a real, unarguable answer within an hour.
+
+**Look and feel is not testable.** Nobody has ever said "your product feels generic." They just don't remember you afterwards. There's no error message for being forgettable. So there's no feedback loop, which means a copied look never gets caught and never gets fixed.
+
+That's why the two layers have opposite rules. One has a safety net. The other doesn't.
+
+There's a second reason, and it matters more than it sounds.
+
+When people copy how something *looks*, they almost always do it without realising. They study a competitor for two hours, close the tab, open their design tool, and produce something that feels original from the inside and looks derivative from the outside. This isn't a character flaw — it's how memory works, and it's been demonstrated in experiments for decades. In a classic 1991 study, designers shown an example containing an obvious flaw went on to reproduce that flaw in their own designs, repeatedly, even though nothing told them to.
+
+The version of this that should scare you most: people who *improve* someone else's idea are far more likely to later believe it was their own idea. People who merely picture it are not. And doing the improving twice pushes it higher still.
+
+So "I'll look at how they did it and do a better version" is the single most contaminating thing you can do. It's the move that turns someone else's work into something you'll sincerely defend as yours.
+
+**But copying structure is different, because you do it deliberately.** You write it down: "sidebar goes left because that's where everyone puts it." There's no self-deception involved. You know what you took and why. The whole danger mechanism doesn't apply.
+
+Worth knowing too: people copy more from sources they perceive as expert or high-status. Which means the best-funded, best-designed competitor is exactly the one you'll accidentally absorb from. That's an argument for keeping their visual work far away — not for pretending they don't exist.
+
+---
+
+## Part 3: Structure isn't one thing. It's three.
+
+Most of the confusion comes from treating "information architecture" as a single decision. It isn't. It splits into three layers with three different rules.
+
+### Layer A — The plumbing
+Settings, billing, login, filters, sorting, export, table behaviour. Every software product on earth has these.
+
+**Rule: copy freely. Never think about it again.**
+
+### Layer B — The skeleton
+The main sections your product is divided into. For a GEO tool this is roughly: an overview, a prompts section, a competitors section, a sources/citations section, a models breakdown.
+
+**Rule: copy the shape, because your buyer expects it.**
+
+### Layer C — The hard screen
+The one screen that answers "why did this happen, and what changed?" Why was my brand cited here and not there. Who took my slot. Which source changed.
+
+**Rule: do not copy. This is the only part that's actually yours.**
+
+Get this three-way split straight and the whole question dissolves.
+
+---
+
+## Part 4: Why copying structure is correct — the actual reasons
+
+Not "because everyone does it." Here's the real reasoning.
+
+### Reason 1: Your user's expectations were built elsewhere
+
+Jakob Nielsen's summary of this is that people spend most of their time on other websites, so they expect yours to behave like the ones they already know — and when a design breaks those expectations, usability drops. His blunt version: don't assume your clever new idea can override years of habit.
+
+The related idea is external consistency — matching the conventions of your industry and the web generally, rather than just being consistent within your own product.
+
+This isn't theory. It's been measured. In one study, 346 people were shown a blank browser grid and asked to place cards representing common page elements where they'd expect to find them. The results were strikingly consistent — and beginners and experts agreed with each other. Bernard's conclusion was that people build these mental maps fast, which is why elements belong where they're expected.
+
+Later eye-tracking work found that objects sitting in their expected locations were found faster and needed fewer eye movements.
+
+Translation: familiar structure isn't laziness. It's free speed for your user, every single day, forever.
+
+### Reason 2: People navigate by sniffing, not reading
+
+There's a well-established model of how people move through software called **information foraging** — the comparison being to an animal hunting for food. The core claim is that people weigh how likely a path is to answer their question against how much effort it'll cost, and pick accordingly. The cue they use is called "scent" — an imperfect guess about the value and cost of what's behind a link, based only on the label or icon they can see.
+
+Two consequences:
+
+- **Your labels matter more than your structure.** "Sources" tells someone something. "Insights" tells them nothing. A perfect structure with vague labels performs worse than a mediocre structure with obvious ones.
+- **Weak scent makes people give up.** They don't email support. They just close the tab and decide your product is confusing.
+
+Using the words your category already uses gives you strong scent for free. Inventing new words destroys it.
+
+### Reason 3: There's a known-good shape for analytics products
+
+For any tool that shows data, there's an organising principle that's held up since 1996: overview first, then zoom and filter, then details on demand.
+
+In plain terms: show the big picture, let people narrow down, then let them open one specific thing.
+
+For you that's: **overview → filter by model/date/competitor → open one prompt and read the actual answer.**
+
+That's your skeleton. It's not stolen from Profound. It's the standard shape for this entire class of software, and it predates your whole category by thirty years.
+
+### Reason 4: Your buyer is running a comparison
+
+This is the commercial argument and it's the one that costs you money if you get it wrong.
+
+Somebody evaluating GEO tools has three tabs open. They're checking the same things in each: how do I track prompts, how do I see competitors, where are the sources, what does it cost.
+
+If your product is arranged in an unfamiliar way, they don't think "how refreshing." They think "I can't find anything," and they close the tab. You've lost on a technicality that has nothing to do with whether your product is good.
+
+There's a related finding worth holding onto: how well a page matches what people expect from its category affects their judgment of it, and that effect gets stronger the longer they look. First glance is about density and clutter. Second and third glance is about "does this work the way this kind of tool should work."
+
+### Reason 5: Copying here is cheap, and originality here is expensive
+
+Every hour you spend inventing a novel settings page is an hour not spent on the one screen nobody has solved. You have limited time. Spend it where the payoff is.
+
+---
+
+## Part 5: The list — copy without hesitation
+
+**Account and admin.** Settings. Billing and plans. Team members, invites, roles. Profile. Notification preferences. API keys. Login, signup, password reset, email verification. Workspace switching. Onboarding wizard shape.
+
+**Table and list behaviour.** Click a column header to sort. Filter controls above the table. Pagination or infinite scroll at the bottom. Click a row to open a detail view. Checkboxes on the left for bulk actions. Show/hide columns menu. Sticky header when you scroll. Export button top right.
+
+**Time controls.** Date range picker in the top right. Presets for 7 / 30 / 90 days plus custom. A "compare to previous period" toggle. Daily / weekly / monthly granularity switch.
+
+**Search and filtering.** Search box placement. Type-ahead suggestions. Applied filters shown as removable chips. A "clear all." Saved views.
+
+**Navigation shell.** Left sidebar with the main sections. Logo top left. Account menu bottom left or top right. Breadcrumbs on detail pages. A clear way back to the list.
+
+**Alerts and notifications.** Bell icon with a count. Rules setup ("tell me when X drops below Y"). Email digest options. Slack integration flow.
+
+**The states nobody plans for.** Loading placeholders. Empty state with one obvious next action. Error messages. "No results — try adjusting your filters." First-run state before any data exists.
+
+**Reporting and sharing.** CSV and PDF export. Share links. Scheduled reports. Print view.
+
+**Metric names.** Share of voice. Citations. Mentions. Sentiment. Position. Use the category's words. These are already the standard vocabulary — prompts, competitors, mentions, citations, sentiment, positions, source usage, share of voice. If you rename them, your buyer can't line you up against the others, and you look like the odd one out rather than the original one.
+
+### The test for anything not on this list
+
+**Ask: if I did this differently, would anyone notice or care?**
+
+- Answer is *no* → copy it.
+- Answer is *they'd be annoyed* → definitely copy it.
+- Answer is *they'd genuinely think about their problem differently* → now you're allowed to design.
+
+---
+
+## Part 6: What not to copy — and why it's different
+
+### Do not copy the "why did this happen" screen
+
+Every tool in the category shows visibility going up and down. Dashboards currently show things like visibility percentage across platforms, a ranking table, recent mentions, and a sources summary. Almost none of them make the *cause* legible: this prompt, on this model, on this date, these sources were pulled, you were displaced by this competitor, this source is what changed.
+
+Here's the key insight: **copying works when someone has solved a problem. It's poison when they haven't.**
+
+If you go look at how Profound handles causation, you're not studying a solution. You're studying a placeholder. And once you've seen their placeholder, thinking past it gets much harder — that's the fixation effect from Part 2. You'll spend weeks producing a slightly nicer version of someone else's non-answer, and you'll feel like you did research.
+
+Build this one from your users' actual questions. Competitor tabs closed. Design it *first*, before the dashboard — hard screens designed first produce systems that hold up; easy screens designed first produce systems that fall apart the moment real complexity shows up.
+
+### Do not invent a magic score
+
+This is the trap that looks like differentiation and is actually the opposite.
+
+Lots of tools ship a single blended number — "Visibility Score: 74" — computed from a formula nobody publishes.
+
+Think about the situation your customer is in. They cannot verify anything you tell them. They can't re-run four hundred prompts across five models on a schedule to check your work. They're already taking your word for it. A black-box score adds a *second* layer of "just trust me" on top of the first one.
+
+"You appeared in 31% of answers" is something they could in principle check. "Your score is 74" is not. In a category built on unverifiable data, showing your working is worth more than looking sophisticated.
+
+### Do not copy the look
+
+Fonts, colours, spacing, chart styling, how dense or airy everything feels, whether it reads like a lab instrument or a marketing dashboard. This is the layer where copying is invisible to you and obvious to everyone else.
+
+It also matters more than most founders think. In Stanford's large study of how people judge website credibility, "design look" was the most frequently mentioned factor, appearing in 46.1% of comments — and it ran highest for finance sites, at 54.6%. Finance is the closest analogue to what you're doing: selling numbers people can't independently verify.
+
+There's also a strategic reason. Research on distinctiveness found that in categories where everyone looks the same, the relationship between being different and performing well is U-shaped — either being entirely different or entirely the same pays off, while being different stops paying once rivals are already differentiated among themselves. The dangerous place is the middle: different enough to be unfamiliar, not different enough to be memorable. Your category currently has ten-plus tools being compared side by side doing broadly the same job — which is exactly the "everyone looks the same" condition. Half-escaping is the worst outcome available.
+
+---
+
+## Part 7: Where to copy from — and it isn't your competitors
+
+This is the part most people miss.
+
+Your buyer is a marketer or an SEO person. Their instincts weren't formed by eighteen months of GEO startups. They were formed by ten years in **Google Search Console, Ahrefs, and Semrush**.
+
+So when you're working out how a report should be shaped, how filters should behave, how someone drills from a number to the reason behind it — go to those tools. Not to Profound.
+
+Two reasons:
+
+**They're the original.** The GEO startups copied these conventions themselves. Going to Profound means copying a copy, and inheriting whatever they got wrong along the way.
+
+**They've been tested for a decade.** Search Console's shape has been beaten into place by millions of users over ten-plus years. Profound's shape is an eighteen-month-old guess by a team roughly as uncertain as you are.
+
+There's a bonus: it lands as instantly familiar to your buyer, without you having spent a single minute inside a competitor's product. You get the benefit and skip the contamination.
+
+**Practical rule:** for anything on the copy list, ask "how does Search Console do this?" before you ask "how does Profound do this?"
+
+---
+
+## Part 8: The trap inside copying — whose customer was this built for?
+
+A competitor's structure reflects *their* customer. Not necessarily yours.
+
+Profound is built for large enterprises with a dedicated person whose whole job is this. Their navigation assumes daily use, deep configuration, and someone who's had training.
+
+If you're selling to a ten-person company where the founder checks it on Friday afternoons, copying that navigation gives you a product shaped for a person who doesn't exist in your customer base. You'll have inherited complexity that serves nobody.
+
+**Before copying any screen, ask: who is this arranged for?** If the answer isn't your customer, leave it.
+
+This also cuts the other way. It's a legitimate reason to depart from convention — not "we wanted to be original," but "our user only opens this weekly, so the default view has to answer their question immediately without configuration." That's a defensible reason. "It felt too similar" is not.
+
+---
+
+## Part 9: "But they'll say I'm a copycat"
+
+This fear is common and it's aimed at the wrong target. Here's how to tell the difference.
+
+**Complaint type A:** *"Your sidebar is on the left like theirs. Your table sorts when you click the header. Your date picker is in the top right."*
+
+That person is describing software in general. Every product in the world does these things. There is no accusation here, even when it's phrased as one. Nobody has ever lost a deal because their date picker was in a conventional place.
+
+**Complaint type B:** *"I screenshotted both and I can't tell which is which."*
+
+That's a real problem. That's the failure mode worth fearing.
+
+These are completely different, and anxiety tends to collapse them into one.
+
+Notice something: **if someone can only point at plumbing, that means your visual identity is doing its job.** They had to reach for the boring layer because the surface didn't hand them anything. The failure you're actually afraid of doesn't sound like a list of conventions. It sounds like "you all blur together" — and nobody arrives at that by auditing where your export button lives.
+
+**If it ever comes up, don't defend. Redirect:**
+
+> "The structure follows what people already know from the tools they use every day. We didn't want anyone relearning basics. Where we're actually different is the screen that shows *why* your visibility changed — and nobody else has built that."
+
+That answer ends the conversation, because it's obviously true and it moves them onto the thing you want them looking at.
+
+The real risk here is not being called a copycat. It's letting the fear push you into inventing a weird navigation scheme to prove you're original, and then losing people who couldn't find anything.
+
+---
+
+## Part 10: Where this advice is weaker than it sounds
+
+Honesty matters if you're going to build on this.
+
+**The evidence for conventions isn't unanimous.** One study of 44 users across more than a thousand shopping sessions found no link between following expected-placement conventions and actually selling more — sites that ignored the conventions sold just as well. So conventions probably help more with speed and comfort than with conversion. Follow them because they're cheap and low-risk, not because they're magic.
+
+**Expectations move.** Studies re-running Bernard's original work years later found people's expectations had shifted for things like search fields and navigation. So "the convention" is a moving target. Re-check every couple of years rather than locking it in forever.
+
+**Conventions can encode a mistake.** If the whole category has arranged itself around a wrong assumption about the user, copying the shape copies the error. This is exactly the risk with the causation screen — everyone's version is weak, so following the herd there means inheriting the weakness.
+
+**"Nobody would stoop to copying your look" is a hope, not a fact.** If you've been told funded competitors won't copy your visual identity because it'd be embarrassing, treat that as optimism. There's no evidence behind it. Your protection is being early and being consistent, not their dignity.
+
+---
+
+## Part 11: A decision procedure you can actually run
+
+For any structural decision, in order:
+
+1. **Is this plumbing?** (settings, tables, filters, dates, export, empty states) → Copy it. Move on. Don't discuss it in a meeting.
+
+2. **Is this the skeleton?** (main sections, overview → filter → detail) → Copy the shape, using the category's standard words. Check it against Search Console or Ahrefs first, not a GEO startup.
+
+3. **Is this the causation screen?** → Close every competitor tab. Design from your users' questions. This is your product.
+
+4. **Whoever I'm copying from — is their customer my customer?** If no, don't take it.
+
+5. **Would a user notice or care if I did this differently?** If no, copy. If it would change how they think about their problem, design.
+
+6. **Test it.** Five people, real tasks, watch where they stall. This is the whole reason copying is safe here — you get to find out.
+
+7. **Write down each borrowed decision in one line.** "Date picker top right — Search Console convention." Deliberate copying stays deliberate. Undocumented copying turns into drift, and drift is how you end up with a product that feels like four different people built it.
+
+---
+
+## Part 12: The whole thing in one page
+
+Structure can be tested. Look and feel can't. That's why one is safe to copy and the other quietly kills you.
+
+Copying a look happens by accident and you defend it sincerely. Copying a structure happens on purpose and you write it down. Completely different risks.
+
+Your product's structure has three layers. **Plumbing** — copy everything, no thought required. **Skeleton** — copy the shape, because your buyer is comparing you against two other tabs and needs to find things. **The causation screen** — build it yourself, because nobody has solved it, so there's nothing to copy, only a placeholder to get stuck on.
+
+Copy from the tools your buyer already lives in — Search Console, Ahrefs, Semrush — not from GEO startups. The startups copied those conventions anyway. Go to the original, which has ten years of testing behind it instead of eighteen months of guessing.
+
+Use the category's vocabulary. Refuse the blended magic score. Win on what you show *around* the number — how many prompts, run when, how stable, what changed — not on inventing a new number.
+
+If someone says you look like a competitor and can only point at your sidebar and your sorting, that means your identity work is succeeding. The failure you actually fear sounds nothing like that.
+
+**Steal the boring parts loudly. Invent the hard part quietly.**

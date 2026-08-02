@@ -1,0 +1,964 @@
+<title>The Design Compiler — Rev. 02</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper:#F1F4F3; --surface:#FBFCFC; --sunken:#E8ECEB;
+    --ink:#15191A; --ink-2:#474F4F; --ink-3:#79817F;
+    --rule:#D3D9D8; --rule-2:#BFC7C5;
+    --accent:#0C6154; --accent-soft:#E0EDEA;
+    --danger:#9E2F26; --danger-soft:#F3E4E2;
+    --mark-a:#0B8C74;   /* validated: chroma pass, CVD ΔE 10.0 deutan */
+    --mark-b:#B03528;
+    --mono: ui-monospace,"SF Mono","Cascadia Mono","Segoe UI Mono","Roboto Mono",Menlo,Consolas,monospace;
+    --sans: ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --measure: 68ch;
+    --gutter: 6.5rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:#131716; --surface:#1A1F1E; --sunken:#0E1211;
+      --ink:#E9EEED; --ink-2:#A6AFAD; --ink-3:#767F7D;
+      --rule:#2A312F; --rule-2:#3B4442;
+      --accent:#45C0A8; --accent-soft:#16302C;
+      --danger:#E08078; --danger-soft:#2E1D1B;
+      --mark-a:#19A184; --mark-b:#D8564A;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper:#131716; --surface:#1A1F1E; --sunken:#0E1211;
+    --ink:#E9EEED; --ink-2:#A6AFAD; --ink-3:#767F7D;
+    --rule:#2A312F; --rule-2:#3B4442;
+    --accent:#45C0A8; --accent-soft:#16302C;
+    --danger:#E08078; --danger-soft:#2E1D1B;
+    --mark-a:#19A184; --mark-b:#D8564A;
+  }
+  :root[data-theme="light"] {
+    --paper:#F1F4F3; --surface:#FBFCFC; --sunken:#E8ECEB;
+    --ink:#15191A; --ink-2:#474F4F; --ink-3:#79817F;
+    --rule:#D3D9D8; --rule-2:#BFC7C5;
+    --accent:#0C6154; --accent-soft:#E0EDEA;
+    --danger:#9E2F26; --danger-soft:#F3E4E2;
+    --mark-a:#0B8C74; --mark-b:#B03528;
+  }
+
+  body {
+    background: var(--paper); color: var(--ink); font-family: var(--sans);
+    font-size: 16px; line-height: 1.62; font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased; padding: 0 1.5rem 8rem;
+  }
+  .wrap { max-width: calc(var(--measure) + var(--gutter)); margin: 0 auto; }
+
+  .masthead { padding: 5rem 0 0; border-bottom: 1px solid var(--ink); margin-bottom: 3rem; }
+  .stamp {
+    font-family: var(--mono); font-size:.6875rem; letter-spacing:.13em;
+    text-transform: uppercase; color: var(--ink-3);
+    display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; margin-bottom:2.25rem;
+  }
+  .stamp b { color: var(--accent); font-weight:500; }
+  h1 {
+    font-family: var(--mono); font-weight:600;
+    font-size: clamp(1.75rem,5.2vw,2.9rem); line-height:1.08;
+    letter-spacing:-.025em; text-wrap:balance; margin-bottom:1.1rem;
+  }
+  .dek { font-size:1.0625rem; color: var(--ink-2); max-width:58ch; text-wrap:pretty; margin-bottom:2.75rem; }
+
+  .toc { margin-bottom:4.5rem; }
+  .toc ol { list-style:none; border-top:1px solid var(--rule); padding-left:0; }
+  .toc li { border-bottom:1px solid var(--rule); padding-left:0; margin:0; }
+  .toc li::before { content:none; }
+  .toc a { display:grid; grid-template-columns:3.25rem 1fr; gap:1rem; padding:.7rem .25rem; color:var(--ink); text-decoration:none; font-size:.9375rem; }
+  .toc a:hover { background:var(--surface); color:var(--accent); }
+  .toc a:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  .toc a span { font-family:var(--mono); font-size:.75rem; color:var(--ink-3); letter-spacing:.06em; padding-top:.2rem; }
+
+  section { margin-bottom:5rem; scroll-margin-top:2rem; }
+  h2 {
+    font-family:var(--mono); font-weight:600; font-size:1.375rem;
+    letter-spacing:-.015em; line-height:1.25; padding-bottom:.6rem;
+    border-bottom:1px solid var(--ink); margin-bottom:1.75rem; text-wrap:balance;
+  }
+  h2 .num { color:var(--accent); margin-right:.75rem; font-weight:500; }
+  h3 { font-family:var(--mono); font-weight:600; font-size:1rem; margin:2.5rem 0 .85rem; text-wrap:balance; }
+  h4 { font-family:var(--mono); font-size:.75rem; letter-spacing:.11em; text-transform:uppercase; color:var(--ink-3); font-weight:600; margin:2rem 0 .75rem; }
+
+  p { max-width:var(--measure); margin-bottom:1.05rem; text-wrap:pretty; }
+  p:last-child { margin-bottom:0; }
+  strong { font-weight:640; color:var(--ink); }
+  a { color:var(--accent); text-underline-offset:2px; }
+  code { font-family:var(--mono); font-size:.875em; background:var(--sunken); padding:.1em .35em; border-radius:2px; }
+
+  ul, ol { max-width:var(--measure); margin-bottom:1.05rem; padding-left:0; list-style:none; }
+  ul li, ol li { position:relative; padding-left:1.5rem; margin-bottom:.5rem; }
+  ul li::before { content:"—"; position:absolute; left:0; color:var(--ink-3); font-family:var(--mono); font-size:.875rem; }
+  ol { counter-reset:n; }
+  ol li { counter-increment:n; }
+  ol li::before { content:counter(n,decimal-leading-zero); position:absolute; left:0; color:var(--accent); font-family:var(--mono); font-size:.75rem; top:.25em; }
+
+  .rail { display:grid; grid-template-columns:var(--gutter) minmax(0,1fr); border-top:1px solid var(--rule); padding-top:1.25rem; margin-bottom:1.25rem; }
+  .rail > .id { font-family:var(--mono); font-size:.75rem; letter-spacing:.06em; color:var(--accent); padding-top:.15rem; align-self:start; }
+  .rail.bad > .id { color:var(--danger); }
+  .rail > .body > :first-child { margin-top:0; }
+  .rail h3 { margin-top:0; margin-bottom:.6rem; }
+  @media (max-width:720px) {
+    .rail { grid-template-columns:1fr; gap:.4rem; }
+    :root { --gutter:0rem; }
+    .toc a { grid-template-columns:2.75rem 1fr; }
+  }
+
+  .note { border-left:2px solid var(--accent); background:var(--accent-soft); padding:1rem 1.15rem; margin:1.5rem 0; max-width:var(--measure); }
+  .note.warn { border-left-color:var(--danger); background:var(--danger-soft); }
+  .note p { margin-bottom:.6rem; }
+  .note p:last-child { margin-bottom:0; }
+  .note .tag { display:block; font-family:var(--mono); font-size:.6875rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:.5rem; font-weight:600; }
+  .note.warn .tag { color:var(--danger); }
+
+  .law { border:1px solid var(--ink); padding:1.25rem 1.35rem; margin:1.75rem 0; max-width:var(--measure); background:var(--surface); }
+  .law .tag { font-family:var(--mono); font-size:.6875rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3); display:block; margin-bottom:.55rem; }
+  .law p { font-size:1.0625rem; margin-bottom:0; }
+
+  .tw { overflow-x:auto; margin:1.5rem 0; border-top:1px solid var(--ink); }
+  table { border-collapse:collapse; width:100%; font-size:.875rem; min-width:34rem; }
+  th, td { text-align:left; padding:.65rem .9rem .65rem 0; border-bottom:1px solid var(--rule); vertical-align:top; }
+  th { font-family:var(--mono); font-size:.6875rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3); font-weight:600; padding-top:.8rem; padding-bottom:.8rem; }
+  td:first-child { font-family:var(--mono); font-size:.8125rem; white-space:nowrap; padding-right:1.25rem; }
+  .tw.wide td:first-child { white-space:normal; }
+  .num-col { text-align:right; padding-right:1.25rem; font-family:var(--mono); }
+  .yes { color:var(--accent); font-weight:600; }
+  .no { color:var(--danger); font-weight:600; }
+
+  /* ---- measurement chart: small multiples, direct-labelled ---- */
+  .figure { margin:2rem 0; }
+  .figure figcaption { font-family:var(--mono); font-size:.75rem; letter-spacing:.06em; color:var(--ink-3); margin-top:1rem; max-width:var(--measure); line-height:1.6; }
+  .charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:2rem 2.5rem; }
+  .chart h5 { font-family:var(--mono); font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-2); font-weight:600; margin-bottom:.9rem; }
+  .chart table { min-width:0; width:100%; font-size:.8125rem; border-collapse:collapse; }
+  .chart th, .chart td { border:0; padding:.28rem 0; }
+  .chart .lbl { font-family:var(--sans); font-size:.8125rem; color:var(--ink-2); width:5.5rem; white-space:nowrap; padding-right:.6rem; }
+  .chart .bar-cell { width:100%; }
+  .chart .track { display:block; height:.9rem; position:relative; }
+  .chart .bar { display:block; height:100%; border-radius:0 3px 3px 0; }
+  .chart .bar.ref { background:var(--mark-a); }
+  .chart .bar.cat { background:var(--mark-b); }
+  .chart .val { font-family:var(--mono); font-size:.75rem; color:var(--ink-2); width:2.2rem; text-align:right; padding-left:.5rem; }
+  .chart tbody tr.divider td { padding-top:.5rem; border-top:1px solid var(--rule); }
+  .key { display:flex; flex-wrap:wrap; gap:.4rem 1.25rem; font-family:var(--mono); font-size:.6875rem; letter-spacing:.06em; color:var(--ink-3); margin-bottom:1.1rem; text-transform:uppercase; }
+  .key i { display:inline-block; width:.7rem; height:.7rem; border-radius:2px; margin-right:.4rem; vertical-align:-1px; font-style:normal; }
+  .key i.ref { background:var(--mark-a); }
+  .key i.cat { background:var(--mark-b); }
+
+  .ledger { border-top:1px solid var(--ink); max-width:var(--measure); margin:1.5rem 0; }
+  .ledger div { display:grid; grid-template-columns:1fr auto; gap:1rem; padding:.55rem 0; border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:.8125rem; }
+  .ledger div > span:first-child { text-decoration:line-through; text-decoration-color:var(--danger); text-decoration-thickness:1px; color:var(--ink-2); }
+  .ledger div > span:last-child { color:var(--ink-3); font-size:.75rem; text-align:right; }
+
+  .pipe { border:1px solid var(--rule-2); background:var(--surface); padding:1.5rem 1.25rem; margin:2rem 0; overflow-x:auto; }
+  .pipe pre { font-family:var(--mono); font-size:.78125rem; line-height:1.7; color:var(--ink-2); white-space:pre; }
+  .pipe pre b { color:var(--accent); font-weight:600; }
+  .pipe pre i { color:var(--ink); font-style:normal; font-weight:600; }
+
+  .code { border:1px solid var(--rule-2); background:var(--surface); padding:1.1rem 1.25rem; margin:1.25rem 0; overflow-x:auto; max-width:var(--measure); }
+  .code pre { font-family:var(--mono); font-size:.78125rem; line-height:1.65; color:var(--ink-2); white-space:pre; }
+  .code pre b { color:var(--accent); font-weight:600; }
+
+  hr { border:0; border-top:1px solid var(--rule); margin:3rem 0; }
+  footer { border-top:1px solid var(--ink); padding-top:1.5rem; margin-top:5rem; font-family:var(--mono); font-size:.75rem; color:var(--ink-3); letter-spacing:.04em; max-width:var(--measure); }
+  @media (prefers-reduced-motion: no-preference) { .toc a { transition: background .12s ease-out, color .12s ease-out; } }
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <div class="stamp">
+    <span>Build manual</span>
+    <span>Rev. 02 · 02 Aug 2026</span>
+    <span>Evidence: <b>6 products measured live</b></span>
+    <span>Scope: <b>B2B SaaS</b></span>
+  </div>
+  <h1>The Design Compiler</h1>
+  <p class="dek">Rev. 02 replaces the argument with measurements. I extracted the computed style tokens from six live products — your three competitors and four world-class references — and the gap between them is arithmetic, not taste. Everything after §01 is built on that number.</p>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <ol>
+    <li><a href="#measure"><span>01</span>The measurement — what "expensive" is, numerically</a></li>
+    <li><a href="#verdict"><span>02</span>Verdict on your documents</a></li>
+    <li><a href="#failures"><span>03</span>The nine structural failures</a></li>
+    <li><a href="#reframe"><span>04</span>The reframe</a></li>
+    <li><a href="#ir"><span>05</span>The IR — one file, four tools</a></li>
+    <li><a href="#backends"><span>06</span>The backends — exact wiring</a></li>
+    <li><a href="#judge"><span>07</span>The judge — rebuilt on hard evidence</a></li>
+    <li><a href="#phases"><span>08</span>The eight phases</a></li>
+    <li><a href="#compiler"><span>09</span>Building the compiler in Claude Code</a></li>
+    <li><a href="#donors"><span>10</span>The donor shortlist, measured</a></li>
+    <li><a href="#cleanup"><span>11</span>The Claude system: keep, kill, fix</a></li>
+    <li><a href="#laws"><span>12</span>Ten laws</a></li>
+    <li><a href="#limits"><span>13</span>Where this is weaker than it sounds</a></li>
+  </ol>
+</nav>
+
+<!-- ================================================== 01 -->
+<section id="measure">
+  <h2><span class="num">01</span>The measurement — what "expensive" is, numerically</h2>
+
+  <p>I loaded six products in a real browser and enumerated every rendered element's computed styles: font families, weights, sizes, radii, colors. Not screenshots. Not opinion. The actual values the browser resolved.</p>
+
+  <p>Three of them are your competitors. Four are products widely agreed to be world-class, from industries unrelated to yours. <strong>The two groups separate cleanly on two countable properties.</strong></p>
+
+  <figure class="figure">
+    <div class="key">
+      <span><i class="ref"></i>World-class reference</span>
+      <span><i class="cat"></i>Your category</span>
+    </div>
+    <div class="charts">
+      <div class="chart">
+        <h5>Distinct font sizes on one page</h5>
+        <table>
+          <caption class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Distinct font sizes rendered on the homepage of each product</caption>
+          <tbody>
+            <tr><td class="lbl">Ramp</td><td class="bar-cell"><span class="track"><span class="bar ref" style="width:52.4%"></span></span></td><td class="val">11</td></tr>
+            <tr><td class="lbl">Mercury</td><td class="bar-cell"><span class="track"><span class="bar ref" style="width:57.1%"></span></span></td><td class="val">12</td></tr>
+            <tr><td class="lbl">Stripe</td><td class="bar-cell"><span class="track"><span class="bar ref" style="width:71.4%"></span></span></td><td class="val">15</td></tr>
+            <tr><td class="lbl">Linear</td><td class="bar-cell"><span class="track"><span class="bar ref" style="width:76.2%"></span></span></td><td class="val">16</td></tr>
+            <tr class="divider"><td class="lbl">Profound</td><td class="bar-cell"><span class="track"><span class="bar cat" style="width:95.2%"></span></span></td><td class="val">20</td></tr>
+            <tr><td class="lbl">Peec AI</td><td class="bar-cell"><span class="track"><span class="bar cat" style="width:100%"></span></span></td><td class="val">21</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="chart">
+        <h5>Distinct corner radii on one page</h5>
+        <table>
+          <caption class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Distinct border-radius values rendered on the homepage of each product</caption>
+          <tbody>
+            <tr><td class="lbl">Ramp</td><td class="bar-cell"><span class="track"><span class="bar ref" style="width:15.2%"></span></span></td><td class="val">5</td></tr>
+            <tr><td class="lbl">Mercury</td><td class="bar-cell"><span class="track"><span class="bar ref" style="width:18.2%"></span></span></td><td class="val">6</td></tr>
+            <tr><td class="lbl">Stripe</td><td class="bar-cell"><span class="track"><span class="bar ref" style="width:24.2%"></span></span></td><td class="val">8</td></tr>
+            <tr><td class="lbl">Linear</td><td class="bar-cell"><span class="track"><span class="bar ref" style="width:42.4%"></span></span></td><td class="val">14</td></tr>
+            <tr class="divider"><td class="lbl">Profound</td><td class="bar-cell"><span class="track"><span class="bar cat" style="width:30.3%"></span></span></td><td class="val">10</td></tr>
+            <tr><td class="lbl">Peec AI</td><td class="bar-cell"><span class="track"><span class="bar cat" style="width:100%"></span></span></td><td class="val">33</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <figcaption>Measured 02 Aug 2026, homepage, desktop viewport, first 4,000 rendered elements with non-zero bounding boxes. Values are direct-labelled; no tooltip is needed because nothing is hidden.</figcaption>
+  </figure>
+
+  <h3>The full extraction</h3>
+
+  <div class="tw wide">
+    <table>
+      <thead><tr><th>Product</th><th>Typefaces</th><th class="num-col">Weights</th><th>Weight values</th><th class="num-col">Sizes</th><th class="num-col">Radii</th></tr></thead>
+      <tbody>
+        <tr><td>Ramp</td><td>TWK Lausanne + SF Pro</td><td class="num-col yes">1</td><td>400</td><td class="num-col">11</td><td class="num-col">5</td></tr>
+        <tr><td>Mercury</td><td>Arcadia (custom) + Arcadia Display</td><td class="num-col">5</td><td><strong>360 · 400 · 420 · 480 · 530</strong></td><td class="num-col">12</td><td class="num-col">6</td></tr>
+        <tr><td>Stripe</td><td>Söhne only</td><td class="num-col yes">2</td><td>300 · 400</td><td class="num-col">15</td><td class="num-col">8</td></tr>
+        <tr><td>Linear</td><td>Inter + Berkeley Mono</td><td class="num-col">4</td><td><strong>300 · 400 · 510 · 590</strong></td><td class="num-col">16</td><td class="num-col">14</td></tr>
+        <tr><td>Profound</td><td>Inter only</td><td class="num-col">2</td><td>400 · 500</td><td class="num-col no">20</td><td class="num-col">10</td></tr>
+        <tr><td>Peec AI</td><td>Geist + Inter + fallback</td><td class="num-col">3</td><td>400 · 500 · 600</td><td class="num-col no">21</td><td class="num-col no">33</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Four things this proves that no design skill will tell you</h3>
+
+  <div class="rail">
+    <div class="id">M1</div>
+    <div class="body">
+      <h3>Coherence is countable, and the band is real</h3>
+      <p>World-class: <strong>11–16 distinct font sizes, 5–8 distinct radii.</strong> Your category: <strong>20–21 sizes, 10–33 radii.</strong> Linear's 14 radii is the one outlier and it's the largest marketing site in the set.</p>
+      <p>That is your target, and it is checkable in a script with no taste involved. Not "does it look expensive" — <em>how many distinct values did you ship.</em> Every additional size and radius is almost always drift: a value nudged until it looked right once, on one screen, and never reconciled.</p>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">M2</div>
+    <div class="body">
+      <h3>Non-standard variable weights are the clearest hand-tuning tell in existence</h3>
+      <p>Mercury ships <strong>360, 420, 480, 530</strong>. Linear ships <strong>510, 590</strong>. Those numbers do not exist in any framework. Tailwind gives you 100–900 in hundreds. shadcn gives you 400/500/600/700. <em>Nobody arrives at 510 by accident.</em></p>
+      <p>A designer sat with a variable font, moved the axis until the label stopped competing with the value beside it, and wrote down what it said. That is what hand-tuned type looks like in the DOM, and it costs nothing — you just have to use a variable font and stop accepting the ladder.</p>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">M3</div>
+    <div class="body">
+      <h3>Ramp builds its entire hierarchy with one weight</h3>
+      <p>1,337 elements, every one at weight 400. No bold anywhere. Hierarchy carried entirely by <strong>size and space</strong>. Stripe uses two (300 and 400) across a single family, Söhne.</p>
+      <p>This is the single most transferable finding in the set, because it inverts the reflex. When a page isn't reading clearly the instinct is to add weight. These two prove weight was never the tool — and that a page which can't establish hierarchy without bold has a spacing problem being masked by a typography patch.</p>
+    </div>
+  </div>
+
+  <div class="rail bad">
+    <div class="id">M4</div>
+    <div class="body">
+      <h3>The category leaders are shipping framework defaults untouched</h3>
+      <p>Peec AI's green is <code>rgb(34,197,94)</code>. That is Tailwind <code>green-500</code>, verbatim. Its ink is <code>rgb(23,23,23)</code> — <code>neutral-900</code>. Its muted text is <code>rgb(115,115,115)</code> — <code>neutral-500</code>. Three of its most-used colors are the framework's, unmodified, on a funded product in your category.</p>
+      <p>Profound is the other pole and equally default: pure <code>#000</code> canvas, Inter throughout, 8px radius on 95 elements, an electric green <code>#05DF72</code> accent and a light blue <code>#5DABFF</code>. That is the AI uniform your layer2 describes, with the violet swapped for green.</p>
+      <p><strong>Read this as the opportunity it is.</strong> Neither leader has spent anything on Layer 2. The bar in your category is not high — it is the framework's factory setting. You are not trying to out-design Stripe. You are trying to out-design <code>neutral-500</code>.</p>
+    </div>
+  </div>
+
+  <div class="note warn">
+    <span class="tag">Method note — and a mistake I caught</span>
+    <p>My first pass found "0.8px borders" on Mercury, Ramp and Linear and I nearly reported it as a craft signature. It was false: my browser ran at <code>devicePixelRatio 1.25</code>, and all three authored a plain <code>1px</code> border — 1 ÷ 1.25 = 0.8. <strong>Any token extraction must normalize for DPR or you measure your own browser instead of their design.</strong></p>
+      <p>The counts above are unaffected — font sizes and radii resolved to clean integers, and all six were measured under identical conditions, so the comparison holds. But run your own extraction at DPR 1, and treat any sub-pixel value as suspect until you've checked the authored CSS.</p>
+  </div>
+</section>
+
+<!-- ================================================== 02 -->
+<section id="verdict">
+  <h2><span class="num">02</span>Verdict on your documents</h2>
+
+  <p><strong>layer1 and layer2 are better than most published design strategy.</strong> That is load-bearing, not encouragement — this workflow assumes their reasoning is sound and fixes only the execution around it.</p>
+
+  <p>Three things hold up under scrutiny:</p>
+  <ul>
+    <li><strong>The typicality/novelty split.</strong> Hekkert, Snelders &amp; van Wieringen (2003) found typicality and novelty jointly and <em>equally</em> predictive of aesthetic preference, each suppressing the other's effect — and expertise reduces the suppression, so expert audiences tolerate more novelty. Assigning typicality to the skeleton and novelty to the skin is exactly how you stop them cancelling. Your buyers are experts. You have more novelty budget than a consumer product does.</li>
+    <li><strong>The distant-donor mechanism.</strong> Distance removes the shortcut rather than requiring discipline. Correct framing.</li>
+    <li><strong>The exclusion-audit amendment saved the document.</strong> "Editorial serif is rare" was stale. The 2026 category has split into dark techno-futurist and editorial-cream, and <em>both are defaults now.</em> Escaping one into the other is not escape.</li>
+  </ul>
+
+  <p>Two things are weaker than they read. The claim that funded rivals won't copy your look because it's humiliating has no evidence — treat it as zero moat. And the "far is better" literature is genuinely contested; Chan, Dow &amp; Schunn found conceptually nearer sources more beneficial in real design work. Your defence (atmospheric transfer has no mapping cost, unlike functional analogy) is reasonable but unsettled.</p>
+
+  <h3>The gap</h3>
+  <p>Both documents are about <em>deciding</em>. Neither says anything about <em>enforcing</em> across four generators that have never heard of each other, and neither gives you a number you can check. §01 is the number. The rest of this is the enforcement.</p>
+</section>
+
+<!-- ================================================== 03 -->
+<section id="failures">
+  <h2><span class="num">03</span>The nine structural failures</h2>
+
+  <div class="rail bad">
+    <div class="id">F1</div>
+    <div class="body">
+      <h3>The merge step destroys what the parallel step buys</h3>
+      <p>Parallel generation is validated. Dow et al. (TOCHI 2010): novices making web ads in parallel significantly beat serial on <em>both</em> click-through and expert ratings, produced more diverse output, and gained confidence. The mechanism is <strong>comparison enabling selection, and the prevention of fixation</strong> — participants with one option construe critique as a rebuke of that option; participants with several feel licensed to be critical. Nothing in it is about splicing.</p>
+      <p>Best-of-N in the model literature selects <em>one whole output</em>. Nobody validated cutting four apart and gluing them.</p>
+      <p>And §01 tells you exactly what splicing costs: four outputs contribute four type scales and four radius sets. Your distinct-size count goes from 12 to 30 in one merge. You will land past Peec on the only axis that separates world-class from default — <em>and you'll have done it while believing you picked the best of everything.</em> There is no error message for incoherence.</p>
+    </div>
+  </div>
+
+  <div class="rail bad">
+    <div class="id">F2</div>
+    <div class="body">
+      <h3>Three of the four tools are the same tool</h3>
+      <p>v0 is explicitly opinionated toward React + Tailwind + shadcn. Lovable's own leaked system prompt puts it on React, Vite, Tailwind and shadcn. Claude Design and Claude Code drift to the same stack unprompted. Four samples, overlapping distributions, one modal output — and that mode is the uniform §01 measured.</p>
+      <p>Here's the part that reframes it, though. I read v0's system prompt. Its taste rules are <em>good</em>: "ALWAYS use exactly 3–5 colors total," "ALWAYS limit to maximum 2 font families," "avoid purple/violet unless explicitly requested," never emoji as icons, never <code>text-white</code> or <code>bg-black</code> directly. Lovable's is stronger still: "DO NOT use direct colors… everything must be themed via the design system," "NEVER write custom styles in components," and a first-message protocol that says <em>implement starting with the design system — edit</em> <code>tailwind.config.ts</code> <em>and</em> <code>index.css</code> <em>first</em>.</p>
+      <p><strong>These tools are not fighting you. They are begging for a token file and defaulting to shadcn's because you haven't given them yours.</strong> That single sentence is the whole fix, and it's why §05 is the center of this document.</p>
+    </div>
+  </div>
+
+  <div class="rail bad">
+    <div class="id">F3</div>
+    <div class="body">
+      <h3>Competitor screenshots into a generative tool is the worst available move — and your own doc says so</h3>
+      <p>Jansson &amp; Smith (1991): designers shown a flawed example reproduced the flaw systematically. Cheng et al.: <em>partial</em> photographs produced more original designs than full photographs, with no loss of inspiration. Text stimuli raised originality over no stimulus at all.</p>
+      <p>With a model it's worse than with a human. A model has no ambition to be original; its objective <em>is</em> to reproduce the conditional distribution of what you showed it. Feed it Profound and it returns pure black, Inter, 8px, electric green — I can now tell you that with numbers.</p>
+      <p>Your layer2 amendment already ruled on this: fragments not screens, text not images, discriminative not generative. Step 8 of your workflow violates it four times in parallel.</p>
+    </div>
+  </div>
+
+  <div class="rail bad">
+    <div class="id">F4</div>
+    <div class="body">
+      <h3>"Screenshot many different SaaS" contradicts your own one-donor rule</h3>
+      <p>Sio, Kotovsky &amp; Cagan's meta-analysis: a single example beats several. Exposure to a concrete example <em>or</em> an abstract property each reduced idea fluency and diversity; both together reduced them further. Forty screenshots average to zero position — your own Part Six sentence.</p>
+      <p>The instinct isn't wrong, it's misfiled. See <code>P2b</code>.</p>
+    </div>
+  </div>
+
+  <div class="rail bad">
+    <div class="id">F5</div>
+    <div class="body">
+      <h3>No token layer + page-by-page = guaranteed drift</h3>
+      <p>Nothing in your plan is identical across all four tools. Page 1's blue isn't page 7's blue. By page 12 you are Peec: 21 sizes, 33 radii, no author. Page-by-page is right — but only if the system precedes the pages.</p>
+    </div>
+  </div>
+
+  <div class="rail bad">
+    <div class="id">F6</div>
+    <div class="body">
+      <h3>You are judging by eye, and eye is the least reliable instrument you own</h3>
+      <p>Ehrenberg-Bass: marketers' judgements of their own brand assets are rarely accurate — category familiarity leads them to <em>overestimate fame and underestimate uniqueness</em>. You are maximally familiar with your category, which makes you maximally miscalibrated in the exact direction that matters.</p>
+      <p>Their Distinctive Asset Grid makes the diagnosis precise. Assets are scored on <strong>fame</strong> (do buyers link the unbranded asset to you) and <strong>uniqueness</strong> (does it cue only you). Four quadrants; the dangerous one is <em>famous but not unique</em> — labelled <strong>Avoid</strong>, because it works for your whole category rather than for you, and it invites copying. Dark slate with an electric accent sits squarely there. So, now, does Stripe's violet.</p>
+    </div>
+  </div>
+
+  <div class="rail bad">
+    <div class="id">F7</div>
+    <div class="body">
+      <h3>Marketing site and product app are two pipelines, and you've merged them</h3>
+      <p>Your own two skill registries are mutually exclusive by their authors' own scoping — one excludes marketing, the other excludes data tables. Your CLAUDE.md R6 already ruled on it. Then the workflow says "page by page" and never branches. §09 shows how to enforce the branch structurally instead of verbally.</p>
+    </div>
+  </div>
+
+  <div class="rail bad">
+    <div class="id">F8</div>
+    <div class="body">
+      <h3>The hardest screen isn't first</h3>
+      <p>layer1 §6 and layer2 §7.3 both say build the provenance screen before the dashboard. Unordered "page by page" defaults to easiest-first, which produces a system that collapses on contact with real complexity — at the point where changing it is most expensive. A rule you already wrote, silently dropped.</p>
+    </div>
+  </div>
+
+  <div class="rail bad">
+    <div class="id">F9</div>
+    <div class="body">
+      <h3>Your Claude system can produce a false green</h3>
+      <p>2DESIGN.md §1 states it outright: <strong>"Missing attribute → test skips → false green."</strong> Nearly every assertion in <code>decisions.spec.ts</code> opens with <code>test.skip()</code> when its instrumentation is absent. A page with no <code>data-band</code>, no <code>data-card</code> and no <code>data-numeric</code> passes the entire suite by skipping every check that needed them.</p>
+      <p>Your CLAUDE.md documents a second instance: the detector CLI exits 0 with a one-line error when puppeteer is missing, so a missing browser reads as a clean page.</p>
+      <p>A gate that passes when it's broken is worse than no gate, because no gate leaves you appropriately nervous. Fix this before anything else in the folder.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================== 04 -->
+<section id="reframe">
+  <h2><span class="num">04</span>The reframe</h2>
+
+  <p>Your workflow treats the four tools as four designers who each produce a page, after which you play art director and cherry-pick.</p>
+
+  <div class="law">
+    <span class="tag">The reframe</span>
+    <p>Stop generating pages. Start compiling them. The four tools are not four designers — they are four <em>backends</em> emitting the same program from one intermediate representation.</p>
+  </div>
+
+  <p>A compiler has a front-end that parses intent into decisions, an IR, multiple target backends, an optimizer, and a linker. The load-bearing property: <strong>a compiler's backends produce the same program.</strong> They differ in instruction selection, never in semantics. That is the correct relationship between v0, Lovable, Claude Design and Claude Code — and as of 2026 all four support it.</p>
+
+  <div class="pipe">
+<pre>  <i>SOURCE</i>       fear → donor → five mechanical sentences → direction
+      │        <b>human only · ~2 days · nothing else can do this part</b>
+      ▼
+  <i>IR</i>           one registry:base JSON + tokens + 25 primitives + banned.md
+      │        <b>the only artifact all four share · §05</b>
+      ▼
+  <i>BACKENDS</i>     v0        Claude Design      Claude Code      Lovable
+      │        components   composition        gates + repo     flows
+      ▼
+  <i>OPTIMIZER</i>    deterministic → blind pairwise → human lineup    <b>§07</b>
+      │
+      ▼
+  <i>LINKER</i>       select ONE whole page · transplant components only · re-gate
+</pre>
+  </div>
+
+  <div class="law">
+    <span class="tag">Law 1 — the phase rule</span>
+    <p>Parallelism belongs where divergence is the goal (SOURCE), never where coherence is the goal (BACKENDS). Your workflow has it backwards.</p>
+  </div>
+</section>
+
+<!-- ================================================== 05 -->
+<section id="ir">
+  <h2><span class="num">05</span>The IR — one file, four tools</h2>
+
+  <p>The interchange format already exists and you almost certainly don't know about it. shadcn's registry spec defines an item type called <code>registry:base</code>, described in the docs as <em>"a custom style that extends shadcn/ui and defines the full set of dependencies, CSS variables, and configuration for a project"</em> — i.e. <strong>an entire design system as one JSON file.</strong></p>
+
+  <p>It carries everything you need it to:</p>
+
+  <div class="code">
+<pre>{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "your-system", "type": <b>"registry:base"</b>,
+  "cssVars": {
+    "theme":  { "font-display": "...", "radius": "6px" },
+    "light":  { "primary": "<b>oklch(...)</b>", "surface": "oklch(...)" },
+    "dark":   { "primary": "oklch(...)", "surface": "oklch(...)" }
+  },
+  "css": { "@layer base": { "body": { "font-size": "var(--text-base)" } } },
+  "font": { "family": "...", "variable": "--font-sans", "weight": [<b>"400","510"</b>] },
+  "dependencies": [...], "registryDependencies": [...], "files": [...]
+}</pre>
+  </div>
+
+  <p>Build it with <code>shadcn build</code>, host it as static JSON at <code>/r/{name}.json</code>, and register a namespace (<code>@yourbrand=https://yoursite.com/r/{name}.json</code>). From that moment one URL is consumable by the shadcn CLI, by v0's "Open in v0", by MCP clients, and by any agent that can read a URL.</p>
+
+  <div class="note">
+    <span class="tag">Why this is the unlock</span>
+    <p>Your layer2 says to lock four variables "into an actual tokens file in code, so drift becomes technically difficult rather than merely discouraged." <code>registry:base</code> is that idea with a distribution protocol attached. It's the difference between a tokens file <em>you</em> obey and a tokens file <em>your tools</em> obey.</p>
+    <p>Note the <code>font.weight</code> array. That is where <code>"510"</code> from §01/M2 lives, and where it propagates to every tool at once.</p>
+  </div>
+
+  <h3>What the repo contains</h3>
+  <div class="tw wide">
+    <table>
+      <thead><tr><th>Artifact</th><th>Contains</th></tr></thead>
+      <tbody>
+        <tr><td>registry.json<br>+ <code>/r/*.json</code></td><td>The <code>registry:base</code> item plus every primitive. The machine-readable system.</td></tr>
+        <tr><td>tokens.css</td><td>OKLCH <code>@theme</code>. One gray ramp with a stated temperature. One hero color. ≤2 functional colors. <strong>Hard caps: ≤5 type sizes, ≤2 radii</strong> — from §01.</td></tr>
+        <tr><td>DESIGN.md</td><td>The decision record. Your 7 KB version. Rule / Why / Rejected / Enforced-by / Revisit-if.</td></tr>
+        <tr><td>banned.md</td><td>The exclusion ledger, including the measured competitor values.</td></tr>
+        <tr><td>primitives/</td><td>25–30 components, every state.</td></tr>
+        <tr><td>kitchen-sink</td><td>One page rendering all of them. This is what you judge, before any real page exists.</td></tr>
+        <tr><td>starter/</td><td>The Next.js app v0 loads <em>instead of</em> its default shadcn scaffold.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================================================== 06 -->
+<section id="backends">
+  <h2><span class="num">06</span>The backends — exact wiring</h2>
+
+  <p>Each tool grounds differently. These are the mechanisms, not the marketing.</p>
+
+  <div class="rail">
+    <div class="id">v0</div>
+    <div class="body">
+      <h3>The hardest constraint of the four</h3>
+      <p>Design Systems 2.0 stores a system as a <code>v0.json</code>: up to three read-only GitHub reference sources, environment providers for private packages, and a <code>starter</code> that replaces the default shadcn/Tailwind app. The documented behaviour is absolute: <em>"If a component, prop, or token cannot be verified from the sources, v0 should not use it."</em></p>
+      <p>Import via the Design Systems page, then <strong>review the starter carefully before approving</strong> — it becomes the foundation of every subsequent generation.</p>
+      <h4>Three things almost nobody uses</h4>
+      <ul>
+        <li><strong>It's scriptable.</strong> The v0 API v2 takes the system as a skill: <code>skills: [{ type: 'memory', scope: 'team', skillName: 'your-system' }]</code> on <code>chats.create()</code> and <code>messages.send()</code>. Your entire race can run from a script instead of four browser tabs.</li>
+        <li><strong>File locking is API-only.</strong> Set <code>locked: true</code> per file, or <code>lockAllFiles: true</code> on a repo/zip import. Locked files stay readable as context but the model cannot modify them. <em>The web UI cannot do this.</em> If you want <code>tokens.css</code> to be genuinely untouchable, you must drive v0 through the SDK.</li>
+        <li><strong>Claude Code runs inside v0's sandbox.</strong> Open the project terminal, type <code>claude</code>. It reads, edits and creates files in the sandbox with access to the codebase and environment variables. Your compiler and your backend can run in the same box — the gates execute against v0's live preview without a handoff. (Disabled by default on Enterprise; an admin must enable it.)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">CD</div>
+    <div class="body">
+      <h3>Claude Design — the safest place to explore composition</h3>
+      <p>Imports design systems from GitHub repos, design files or uploads, and — the important part — <strong>checks its own output against the system and corrects before showing you.</strong> Admins can lock one approved system org-wide.</p>
+      <p><code>/design-sync</code> pulls the system into Claude Code so generated code starts from existing components; <code>/design</code> creates, edits and syncs design projects from the terminal. Handoff runs both directions, and design→code continues from the existing work rather than restarting from screenshots — which matters, because restarting from a screenshot is precisely the fixation path in <code>F3</code>.</p>
+      <p>Claude Code can also push a local component library into a Claude Design project directly, one component at a time. Never a wholesale replace.</p>
+      <p>One operational note: Claude Design now shares a single usage pool with chat, Cowork and Claude Code.</p>
+    </div>
+  </div>
+
+  <div class="rail bad">
+    <div class="id">LOV</div>
+    <div class="body">
+      <h3>Lovable — the weak link, and what to do about it</h3>
+      <p>The formal Design Systems feature — automatic component-usage enforcement, raw-color flagging, inline-style detection, versioned updates — is <strong>Enterprise-plan only</strong>. Free, Pro, Teams and Business do not have it. Verify your tier before you build a plan around it.</p>
+      <p>What you still get everywhere: Knowledge Base, the Themes panel, connecting a public GitHub repo by prompt, and <code>lockAllFiles</code>-style discipline via explicit prompt constraints. There is <em>no native file locking</em> — your tokens can be silently rewritten.</p>
+      <p><strong>The lever that works on any tier:</strong> its own system prompt instructs it to implement <em>starting with the design system, editing</em> <code>tailwind.config.ts</code> <em>and</em> <code>index.css</code> <em>first</em>, and to use HSL semantic tokens exclusively. So seed those two files before your first real prompt and you are working with its grain instead of against it.</p>
+      <p>My recommendation stands: on a non-Enterprise tier, demote Lovable to flows, auth and Supabase wiring, and never judge visual quality from its output.</p>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">CC</div>
+    <div class="body">
+      <h3>Claude Code — the compiler and the judge, not a fourth designer</h3>
+      <p>Putting it in the race wastes the only tool that can run the race. It owns the repo, emits the briefs, runs the gates, screenshot-iterates against live URLs, and enforces at write-time. §09 is how to build it.</p>
+      <p>One operational rule: always scan the <strong>running URL</strong>, not just source. URL scans surface roughly 5× more findings — measured pixel contrast, heading order, overflow, tiny text, palette — none of which a static file scan can see. Your own CLAUDE.md says this; it's worth obeying.</p>
+    </div>
+  </div>
+
+  <div class="note warn">
+    <span class="tag">Wiring gate — ten minutes, highest return in the manual</span>
+    <p>Ask all four for the same trivial component. If any returns shadcn zinc, Inter by default, or an 8px radius you never declared, <strong>the wiring failed and every page after this inherits it silently.</strong> Then run the §01 extraction script on the result: if distinct sizes exceed your declared count, the system isn't binding.</p>
+  </div>
+</section>
+
+<!-- ================================================== 07 -->
+<section id="judge">
+  <h2><span class="num">07</span>The judge — rebuilt on hard evidence</h2>
+
+  <p>This is the part of your plan that is one sentence long — <em>"I will filter out the best"</em> — and there is now direct evidence about what does and doesn't work.</p>
+
+  <div class="note warn">
+    <span class="tag">The finding that decides the architecture</span>
+    <p>UIClip (Wu et al., UIST 2024) built a model for assessing UI design quality and benchmarked it against 12 human designers. The baseline result: <strong>zero-shot large vision-language models perform close to chance</strong> at judging which of two UI screenshots has higher design quality.</p>
+    <p>The complementary result from the MLLM-as-judge literature: multimodal models show <em>"remarkable human-like discernment in pair comparison"</em> but <em>diverge significantly from human preference in scoring and batch ranking.</em></p>
+    <p>Together these say something precise: <strong>never ask a model "is this good" or "score this 0–10". Ask it "which of these two, on this named property, and cite the evidence."</strong> And never let an unanchored model verdict be your only signal.</p>
+  </div>
+
+  <h3>Tier 1 — deterministic. No taste, no model.</h3>
+  <p>Because judgement is unreliable, measurement carries the load. Run the §01 extraction on your own page as a gate:</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Gate</th><th>Threshold</th></tr></thead>
+      <tbody>
+        <tr><td>Distinct font sizes</td><td class="yes">≤ 12 &nbsp;<span style="color:var(--ink-3)">(Ramp 11 · Mercury 12 · Peec 21)</span></td></tr>
+        <tr><td>Distinct radii</td><td class="yes">≤ 6 &nbsp;<span style="color:var(--ink-3)">(Ramp 5 · Mercury 6 · Peec 33)</span></td></tr>
+        <tr><td>Type families</td><td>≤ 2</td></tr>
+        <tr><td>Weights</td><td>≤ 3, and at least one non-standard if variable</td></tr>
+        <tr><td>Token purity</td><td>zero hardcoded hex or font-family in any component</td></tr>
+        <tr><td>Detector scan</td><td>0 findings on the <strong>running URL</strong>, or waived in writing</td></tr>
+        <tr><td>Horizontal scroll</td><td>none at 320 / 390 / 768 / 1440 / 1920</td></tr>
+        <tr><td>LCP · CLS · INP</td><td>&lt; 2.5 s · &lt; 0.1 · &lt; 200 ms</td></tr>
+        <tr><td>Contrast</td><td>≥ 4.5:1 body · ≥ 3:1 large</td></tr>
+        <tr><td>Reduced motion</td><td>renders <em>complete</em>, never blank</td></tr>
+        <tr><td>Invented content</td><td>zero. Every number, logo and quote real</td></tr>
+        <tr><td>Thumbnail</td><td>320 px, grayscale, 3 s — the claim still reads</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>Two real tools you don't have yet</h4>
+  <ul>
+    <li><strong>AIM — Aalto Interface Metrics.</strong> Open source, MIT, from Aalto's Computational Behavior Lab. Takes a URL or screenshot and computes ~21 validated GUI metrics — visual clutter, color variability, symmetry, grid quality, white space, contour density, figure-ground contrast, color-blindness. The underlying research validated eight of them as explaining up to 49% of variance in webpage aesthetics. Histograms let you compare against a corpus. This is objective aesthetic measurement, and it is free.</li>
+    <li><strong>UIClip itself.</strong> Open, and it achieved the highest agreement with the 12-designer ground truth in its own evaluation — substantially better than zero-shot VLMs. If you want a model in the loop, use the one trained for this task, not a general one.</li>
+  </ul>
+
+  <div class="note warn">
+    <span class="tag">The false-green killer — build this first</span>
+    <p>Add one meta-assertion that <strong>fails the build when tests skip.</strong> Assert the required instrumentation attributes exist in expected counts and treat any skip as failure. Assert the detector CLI actually loaded a browser and returned a scan object, rather than trusting exit code 0.</p>
+    <p>Two hours. Without it every gate above is decorative.</p>
+  </div>
+
+  <h3>Tier 2 — blind forced pairwise. Structurally blind, not prompt-blind.</h3>
+  <p>Three candidates gives three pairs. For each pair: strip source identifiers, randomize order, force a choice on <em>one named property at a time</em>, and require the judge to cite the specific element it's pointing at.</p>
+  <p>Ask only things a model can actually see:</p>
+  <ul>
+    <li>Which has a single clearest focal point? Name the element.</li>
+    <li>Which uses fewer distinct spacing values between sections? Estimate both.</li>
+    <li>Which survives grayscale at 320 px — can you still state the claim?</li>
+    <li>Which shows visible evidence of a <em>rejected</em> default — a direct label where a legend would be, a range where a point estimate would be?</li>
+  </ul>
+  <div class="note">
+    <span class="tag">Make the blinding structural</span>
+    <p>Prompt-based blinding ("pretend you don't know which is yours") is not blinding. Claude Code skills support <code>context: fork</code> with an <code>agent:</code> type — the skill content becomes the prompt for a subagent in a genuinely isolated context with <strong>no access to your conversation history</strong>. The judge cannot know which tool produced which candidate because it was never told. That's a structural guarantee, not a request.</p>
+  </div>
+  <p><strong>You are not allowed to override the tally on a hunch.</strong> That hunch is exactly the miscalibration in <code>F6</code>.</p>
+
+  <h3>Tier 3 — the human lineup. The only test of distinctiveness.</h3>
+  <p>Your screenshot between two competitors', logos removed, shown to someone outside the category: <em>which two look like the same company?</em></p>
+  <p>Score it the Ehrenberg-Bass way — fame and uniqueness separately. If strangers group all three, you're mid-U, and Haans (SMJ 2019, from 69,188 organizational websites plus 2,279 survey participants) found that in <em>homogeneous</em> categories the curve is U-shaped: entirely different or entirely the same both pay, and the middle is worst. GEO is homogeneous. Half-escaping is worse than not trying.</p>
+  <p>Keep this strictly a sorting task. Unconscious plagiarism occurs far more during generation than recognition, so this is the one safe moment to have competitor visuals in the room.</p>
+</section>
+
+<!-- ================================================== 08 -->
+<section id="phases">
+  <h2><span class="num">08</span>The eight phases</h2>
+
+  <div class="rail">
+    <div class="id">P0</div>
+    <div class="body">
+      <h3>Split the two products · 1 hour</h3>
+      <p>Declare the pipeline in writing and enforce it with <code>paths:</code> (§09), not willpower. Build the product app first if the app is the product — then the marketing site can be built from real screenshots rather than imagination.</p>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">P1</div>
+    <div class="body">
+      <h3>The exclusion audit — text only, timeboxed, once · half a day</h3>
+      <p>Two text outputs; neither ever opens in a design tool.</p>
+      <h4>1 · The IA spec — what you copy</h4>
+      <p>Sitemap, screen inventory, label vocabulary, metric names, filter/date/export conventions. As a list. Check each against <strong>Search Console, Ahrefs and Semrush before</strong> any GEO startup — your buyer's instincts were formed there over ten years, the startups copied those conventions anyway, and going to the original skips a generation of copying errors.</p>
+      <h4>2 · The banned ledger — what you refuse</h4>
+      <p>Now with measured values rather than impressions:</p>
+      <div class="ledger">
+        <div><span>#000 canvas + Inter + 8px radius + electric accent</span><span>measured: Profound</span></div>
+        <div><span>Tailwind neutral-900 / neutral-500 / green-500</span><span>measured: Peec, verbatim</span></div>
+        <div><span>Geist or Inter as the brand face</span><span>both leaders</span></div>
+        <div><span>Dark slate + violet/indigo</span><span>AI uniform, 2023–</span></div>
+        <div><span>Editorial serif + Inter + mono</span><span>settled 2026 pattern</span></div>
+        <div><span>Cream + serif + whitespace</span><span>the escape everyone took</span></div>
+        <div><span>Bento grid as the default layout answer</span><span>implies equal weight</span></div>
+        <div><span>Gradient-fill area charts fading to transparent</span><span>category-wide</span></div>
+        <div><span>A single blended "Visibility Score: 74"</span><span>unverifiable atop unverifiable</span></div>
+      </div>
+      <p>Never audit under time pressure — speeded conditions measurably <em>increase</em> unconscious plagiarism. Then close it.</p>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">P2</div>
+    <div class="body">
+      <h3>Direction — run three in parallel, kill two · 3 days</h3>
+      <p><strong>This is where your race belongs.</strong> Moved here it becomes evidence-backed instead of destructive.</p>
+      <ol>
+        <li><strong>Name the fear.</strong> What does your buyer fear that every competitor ignores? Not what they want — wants are served by features everyone ships. Fears go unserved because addressing one means admitting it exists. If the sentence could belong to a competitor, it's a want. <em>This is the best thing in your whole folder (2DESIGN §15) and the only step nothing can do for you.</em></li>
+        <li><strong>Name the default that dodges it.</strong> There is always a comfortable default sitting exactly where the fear is. That's what your signature replaces.</li>
+        <li><strong>Pick one donor</strong> from a structurally incompatible field. Apply the transfer test.</li>
+        <li><strong>Write five mechanical sentences.</strong> Not "it feels calm" — <em>"there are two type sizes visible," "the accent appears exactly once per screen," "every chart is one hairline with no fill."</em> Mechanical observations execute; adjectives don't.</li>
+        <li><strong>Close the donor permanently.</strong></li>
+      </ol>
+      <div class="note">
+        <span class="tag">The transfer test</span>
+        <p>Before committing, name three mechanical properties of the donor that survive being applied to <em>a dense table of numbers</em>. If its magic lives in photography, video or motion, it will not transfer and you'll spend two weeks finding that out. §10 has candidates that pass, with measurements.</p>
+      </div>
+      <div class="note">
+        <span class="tag">Inject the diversity — don't hope for it</span>
+        <p>Identical prompts to tools with a shared stack bias return near-identical output. Give each direction a <em>different structural constraint</em> from the same fear: <em>"no borders anywhere, separation by space only"</em> · <em>"every separation is a hairline, no shadow exists"</em> · <em>"the number is the largest object on screen, everything else is metadata."</em> Real divergence instead of three samples of one mode.</p>
+      </div>
+      <p>Build the same single screen three times, judge with §07 tiers 1 and 2, kill two. <strong>One direction survives whole.</strong></p>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">P2b</div>
+    <div class="body">
+      <h3>The vocabulary bank — your "many SaaS" instinct, made safe · ongoing</h3>
+      <p>For each component type you need — KPI tile, time-series, table row, source list, answer-text viewer, empty state, filter bar — collect 5–8 variants from anywhere <em>except competitors</em>, recorded as one mechanical sentence each. Crop to the single component; never the page.</p>
+      <p>Supported three ways: partial photographs beat full ones for originality; text stimuli beat no stimulus; discriminative use avoids generative contamination entirely. And unlike a moodboard it <em>composes</em> — forty sentences stay forty discrete options, where forty images blend into one impression.</p>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">P3</div>
+    <div class="body">
+      <h3>Compile the IR · 4 days</h3>
+      <p>Build the repo in §05. Wire all four backends per §06. Then the primitive gauntlet:</p>
+      <div class="note">
+        <span class="tag">Judge the kitchen sink before any real page exists</span>
+        <p>Get the primitives right and the pages are 80% right for free. Get them wrong and no page-level polish rescues them — you'll repeat one error twelve times and call it consistency.</p>
+        <p>This is the actual difference between agency work and vibecoded work, and it isn't taste: agencies build the kit then compose; vibecoders compose then patch. Every tool you own will let you skip it and none will warn you.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">P4</div>
+    <div class="body">
+      <h3>The hardest screen first · 3 days</h3>
+      <p>The provenance screen: <em>this prompt, this model, this date, these sources retrieved, displaced here, this is what changed.</em> Not the dashboard.</p>
+      <p>Hard screens first produce systems that hold. Nobody has solved this one, so there's nothing to copy — only a placeholder to fixate on. And it's your structural innovation and your visual showcase simultaneously: the screenshot for the landing page and the board deck.</p>
+      <p>The one page where a full parallel race during production is correct, because you're still discovering where your rules collide with your content.</p>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">P5</div>
+    <div class="body">
+      <h3>Page production — convergent · the long middle</h3>
+      <div class="tw wide">
+        <table>
+          <thead><tr><th>Page type</th><th>Run</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Novel / high-stakes</td><td>3-way race, blind judge, select one whole</td><td>Composition genuinely undecided</td></tr>
+            <tr><td>Variant of a solved page</td><td>1 tool, derive from the solved page</td><td>A race buys variance, not quality</td></tr>
+            <tr><td>Plumbing (settings, billing, auth)</td><td>1 tool, copy conventions loudly</td><td>Originality here is expensive and nobody thanks you</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <span class="tag">Best-of-N economics — spend the savings on the judge</span>
+        <p>The measured shape: N=1→2 captures most of the available gain, N=3 captures roughly 88% of the maximum, and beyond that returns go marginal while over-optimization against a weak verifier starts to hurt. <strong>Quality is bounded by the verifier, not the generator count</strong> — and §07 just told you the naive verifier is near chance. Three racers, and put everything you save into the judge.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">P6</div>
+    <div class="body">
+      <h3>The brief compiler · build once</h3>
+      <p>Your instinct to have a directory that writes the prompts is the best idea in your raw plan. One Claude Code skill that takes a screen name and emits three target-shaped briefs from one spec — each pre-loaded with the registry URL, the banned ledger, the relevant vocabulary sentences, and the acceptance criteria it will be judged against.</p>
+      <p>One spec in, three briefs out. You never hand-write a prompt again and never accidentally give two tools different instructions — otherwise the top source of "why does this one look different."</p>
+      <p>Bake in one documented technique: <strong>re-reference the design system explicitly at the start of every major component request</strong>, not just at project start. The explicit mention forces the model to reload the constraints.</p>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">P7</div>
+    <div class="body">
+      <h3>Freeze, then ratchet</h3>
+      <p>Stop touching Layer 2 until twenty paying customers tell you something specific. Constant tinkering with visual identity is the most seductive way to feel productive while avoiding user conversations, because it always produces something to look at.</p>
+      <p>Keep <code>candidates.md</code>. An observation becomes a rule when it recurs across ≥3 outputs <em>and</em> has a source or a passing check. Ceiling of 60 rules; a rule that hasn't fired in 90 days gets deleted.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================== 09 -->
+<section id="compiler">
+  <h2><span class="num">09</span>Building the compiler in Claude Code</h2>
+
+  <p>Five mechanisms, all current, none of which appear anywhere in your folder. Together they turn your routing document into an actual machine.</p>
+
+  <div class="rail">
+    <div class="id">C1</div>
+    <div class="body">
+      <h3>Kill 45 skills in two minutes — without uninstalling</h3>
+      <p><code>skillOverrides</code> in <code>.claude/settings.local.json</code> controls visibility per skill with four states: <code>on</code>, <code>name-only</code>, <code>user-invocable-only</code>, <code>off</code>. The <code>/skills</code> menu writes it for you — highlight, press <kbd>Space</kbd> to cycle, <kbd>Enter</kbd> to save.</p>
+      <p>Turn ~45 of your 59 to <code>off</code>. They stay installed and reversible in ten seconds. You cannot un-bloat a context window mid-session; you can always re-enable one.</p>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">C2</div>
+    <div class="body">
+      <h3>Route structurally, not verbally — this replaces your CLAUDE.md routing law</h3>
+      <p>Skill frontmatter takes <code>paths:</code> — glob patterns that limit when the skill activates. Claude loads it automatically <em>only</em> when working with matching files.</p>
+      <div class="code">
+<pre>---
+name: marketing-craft
+description: Landing-page macrostructure and fold composition
+<b>paths: ["app/(marketing)/**", "components/marketing/**"]</b>
+---</pre>
+      </div>
+      <p>Your CLAUDE.md exists because 59 skills fight over the same pixel. It's a constitution written to stop a riot. <code>paths:</code> means the marketing skills are <em>structurally incapable</em> of firing on a dashboard file. Keep the CLAUDE.md for the rulings that are genuinely decisions; delete the parts that are just routing.</p>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">C3</div>
+    <div class="body">
+      <h3>Enforce at write-time, not review-time</h3>
+      <p>A <code>PostToolUse</code> hook fires after every successful tool call and can return <code>{"decision": "block", "reason": "..."}</code>. Point it at Write and Edit on component paths, run the token-purity check, and block on a hardcoded hex before the file is ever reviewed.</p>
+      <div class="code">
+<pre>{ "hooks": { "PostToolUse": [ {
+  "matcher": "Write|Edit",
+  "hooks": [{ "type": "command",
+    "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/<b>token-purity.sh</b>" }]
+} ] } }</pre>
+      </div>
+      <p>You can also return <code>hookSpecificOutput.additionalContext</code> to feed the reason back to Claude so it self-corrects rather than just failing. <strong>This is the difference between a design system that is enforced and one that is merely documented</strong> — and it's the structural answer to layer2's "drift becomes technically difficult rather than merely discouraged."</p>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">C4</div>
+    <div class="body">
+      <h3>Make the gates run without permission prompts</h3>
+      <p><code>allowed-tools</code> in skill frontmatter grants tools for the invoking turn, and <code>${CLAUDE_SKILL_DIR}</code> substitutes in <em>both</em> the skill body and the allowed-tools rule — so a bundled script runs without prompting.</p>
+      <div class="code">
+<pre>---
+name: gate
+description: Run the full ship gate against a running URL
+<b>allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/gate.sh *)</b>
+---
+Run `${CLAUDE_SKILL_DIR}/scripts/gate.sh $ARGUMENTS`</pre>
+      </div>
+      <p>A gate you have to approve twelve times per page is a gate you will start skipping.</p>
+    </div>
+  </div>
+
+  <div class="rail">
+    <div class="id">C5</div>
+    <div class="body">
+      <h3>Prove your own system actually helps</h3>
+      <p>The documented eval method: collect a few realistic prompts, run each in a <em>fresh</em> session with the skill available and again with it disabled, and compare. A fresh session matters because leftover context from authoring the skill masks gaps in the written instructions.</p>
+      <p>Run this on your DESIGN.md and your top three skills. You are about to bet a company on this apparatus; find out which parts of it are load-bearing and which are ceremony. My prediction: the tokens file and the gates carry almost everything, and several thousand words of prose carry almost nothing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================== 10 -->
+<section id="donors">
+  <h2><span class="num">10</span>The donor shortlist, measured</h2>
+
+  <p>layer2 tells you to pick one donor and gives categories. Here are actual candidates with their mechanics already extracted, so your five sentences are half-written. All are structurally incompatible with an analytics tool, all solve a comparable emotional problem — <em>trust numbers you can't verify, stay calm inside complexity</em> — and none is used by anyone in GEO.</p>
+
+  <div class="tw wide">
+    <table>
+      <thead><tr><th>Donor</th><th>Mechanics, measured</th><th>Transfers as</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Ramp</strong><br><span style="color:var(--ink-3)">spend management</span></td>
+          <td>One weight across the entire surface (400). 11 sizes, 5 radii. Two families, one of them licensed Swiss (TWK Lausanne). Colors authored in <code>lab()</code> and <code>oklab()</code>, not hex.</td>
+          <td>Hierarchy by size and space only. The most extreme discipline available and the easiest to state in one sentence.</td>
+        </tr>
+        <tr>
+          <td><strong>Mercury</strong><br><span style="color:var(--ink-3)">business banking</span></td>
+          <td>Custom face (Arcadia) with hand-tuned axis positions — 360/420/480/530. 12 sizes, 6 radii, 4px dominant. Blue-tinted neutrals throughout: ink <code>#EDEDF3</code>, canvas <code>#1E1E2A</code> — never pure black or white.</td>
+          <td>Non-zero-chroma neutrals and a tight radius. Layer2 already names Mercury; the numbers back it.</td>
+        </tr>
+        <tr>
+          <td><strong>Stripe</strong><br><span style="color:var(--ink-3)">payments infra</span></td>
+          <td>One family, Söhne. Two weights, 300 and 400. 15 sizes, 8 radii.</td>
+          <td>Single-family confidence. <em>Caveat:</em> its violet <code>#533AFD</code> is now firmly "famous but not unique" — the Avoid quadrant. Take the typography, leave the hue.</td>
+        </tr>
+        <tr>
+          <td><strong>Linear</strong><br><span style="color:var(--ink-3)">calibration, not donor</span></td>
+          <td>Inter + <em>licensed</em> Berkeley Mono. Weights 300/400/510/590. Elevation by <code>rgba(255,255,255,.05)</code> surface steps, never shadow. Canvas <code>#08090A</code>, not <code>#000</code>.</td>
+          <td>How to use Inter and still not look default: pair it with a mono nobody else has. Too widely copied to be your donor — use it as a floor.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <span class="tag">The highest-leverage purchase you can make</span>
+    <p>All four references use a licensed or custom typeface: Söhne, TWK Lausanne, Arcadia, Berkeley Mono. Both your competitors use free defaults. Klim licenses are a one-off fee with no recurring cost.</p>
+    <p>Layer2 is right that free faces with real character exist and can carry a business — but understand what you're choosing between. A distinctive face is the only Layer 2 decision that touches <em>90% of your surface area</em>, cannot be copied by changing a CSS value, and is visible in a 320px grayscale thumbnail. Measured against a year of tinkering, it is cheap. Whatever you pick, verify tabular figures before committing, and prefer a variable face so §01/M2 is available to you.</p>
+  </div>
+</section>
+
+<!-- ================================================== 11 -->
+<section id="cleanup">
+  <h2><span class="num">11</span>The Claude system: keep, kill, fix</h2>
+
+  <p>Your read was half right. <strong>The thinking is excellent, the packaging is unusable, and one property makes it dangerous rather than merely heavy.</strong></p>
+
+  <h3>Keep</h3>
+  <ul>
+    <li><strong>The 7 KB DESIGN.md.</strong> Best file in the folder. Thirty brand-independent rules, a rejected-with-reasons table that stops re-litigation, and a Section B that correctly refuses to guess at brand values.</li>
+    <li><strong>2DESIGN §15, the novelty budget.</strong> Fear → default → form → thumbnail. The highest-value 45 minutes in your operation. Move it into the short file.</li>
+    <li><strong>The decision anatomy.</strong> Rule / Why / Rejected / Enforced-by / Revisit-if. The <em>Why</em> field is what lets an agent generalise to cases you didn't anticipate. Almost nobody writes design docs this way.</li>
+    <li><strong>D-033, zero ≠ null.</strong> Highest consequence per character in the file. A measured zero and an unknown are different claims and collapsing them lies silently, because the number looks fine.</li>
+  </ul>
+
+  <h3>Kill</h3>
+  <div class="tw wide">
+    <table>
+      <thead><tr><th>File</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>3finalskills.md<br>skillsnewfile1.md<br>skillsnewfile2.md</td><td><strong>Archive out of the working directory.</strong> Research reports, not runtime files; they should never enter an agent's context. They also carry star counts and claims the files themselves flag as contradictory — acting on them means trusting numbers your own document says not to.</td></tr>
+        <tr><td>2DESIGN.md</td><td><strong>Mine and retire.</strong> It specifies a checker that doesn't exist — <code>design/checks/</code>, <code>tokens.ts</code>, <code>metrics.ts</code>, <code>capture.mjs</code>, <code>candidates.md</code>, <code>permissions.deny</code> are all referenced and none are in the folder. A document describing a system, used as though it were the system. That gap is where <code>F9</code> lives.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>The 14 skills that survive</h3>
+  <div class="tw wide">
+    <table>
+      <thead><tr><th>Lane</th><th>Keep</th></tr></thead>
+      <tbody>
+        <tr><td>Mechanical</td><td>the detector CLI — always; free and deterministic</td></tr>
+        <tr><td>Product craft</td><td>better-layout · better-typography · better-colors · better-ui · better-accessibility</td></tr>
+        <tr><td>Motion</td><td>emil-design-eng (leads absolutely; R1 decides the class)</td></tr>
+        <tr><td>Tokens</td><td>design-tokens · create-design-md</td></tr>
+        <tr><td>Platform</td><td>web-design-guidelines</td></tr>
+        <tr><td>Charts</td><td>dataviz — call its validators, don't reimplement them</td></tr>
+        <tr><td>Marketing</td><td>hallmark · lp-fold-composition · social-proof-craft · copywriting → copy-editing</td></tr>
+        <tr><td>Ship gate</td><td>lp-critique-loop</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Off via <code>skillOverrides</code>:</strong> every duplicate auditor (you have three accessibility skills, three performance skills, six-plus holistic UI reviewers — more than one semantic pass produces churn, not quality); every marketing taste skill while in the product lane; every WebGL/shader/particle skill unless you've committed to a generative hero; the entire marketing suite you won't touch for months.</p>
+
+  <p><strong>Fix first:</strong> the false green. Everything above is hygiene; <code>F9</code> is the thing that lets you ship badly while feeling certain you didn't.</p>
+</section>
+
+<!-- ================================================== 12 -->
+<section id="laws">
+  <h2><span class="num">12</span>Ten laws</h2>
+
+  <div class="rail"><div class="id">L1</div><div class="body"><p>Steal the boring parts loudly. Invent the hard part quietly. Structure can be tested; look and feel cannot — that's why one is safe to copy and the other quietly kills you.</p></div></div>
+  <div class="rail"><div class="id">L2</div><div class="body"><p>Parallelism belongs at direction, never at production. Diverge where you're choosing. Converge where you're building.</p></div></div>
+  <div class="rail"><div class="id">L3</div><div class="body"><p>No competitor pixel enters a generative tool. Ever. Competitors are text. Your donor is five sentences. Craft references are cropped single components.</p></div></div>
+  <div class="rail"><div class="id">L4</div><div class="body"><p>The system precedes the pages. Primitives first, kitchen sink judged, then compose. Agencies build the kit and compose; vibecoders compose and patch.</p></div></div>
+  <div class="rail"><div class="id">L5</div><div class="body"><p>Select one whole page. You may transplant a <em>component</em> — self-contained, own bounding box, built only from system primitives and tokens. Never a <em>region</em>, because a region carries spatial rhythm with it. Re-run tier 1 after any transplant; if the distinct-value counts moved, revert.</p></div></div>
+  <div class="rail"><div class="id">L6</div><div class="body"><p>Quality is bounded by the verifier, not the generator count — and the naive verifier is near chance. A fifth tool buys almost nothing. A real judge buys everything.</p></div></div>
+  <div class="rail"><div class="id">L7</div><div class="body"><p>A skipped test is a failed test. Silence is not a pass. An undecided domain is not an open question — it's a decision to ship the default.</p></div></div>
+  <div class="rail"><div class="id">L8</div><div class="body"><p>Count before you judge. Distinct type sizes and distinct radii are the cheapest true signal of craft you will ever have, and they are free to measure.</p></div></div>
+  <div class="rail"><div class="id">L9</div><div class="body"><p>Zero invented content. No fake metric, testimonial, logo or customer count — not even as a placeholder to fill the layout. If the proof isn't there, change the layout. A fabricated number the design makes persuasive is worse than an honest ugly section.</p></div></div>
+  <div class="rail"><div class="id">L10</div><div class="body"><p>If someone says you look like a competitor and can only point at your sidebar and your sorting, your identity work is succeeding. The failure you actually fear sounds like "you all blur together," and nobody reaches that by auditing where your export button lives.</p></div></div>
+</section>
+
+<!-- ================================================== 13 -->
+<section id="limits">
+  <h2><span class="num">13</span>Where this is weaker than it sounds</h2>
+
+  <ul>
+    <li><strong>Six products is a small sample.</strong> The 11–16 vs 20–21 separation is clean and the mechanism is obvious, but it is six homepages on one day, not a study. Re-run the extraction on ten more before treating the band as law — the script is twenty lines and you now have it.</li>
+    <li><strong>Homepages are not app screens.</strong> I measured marketing surfaces because they're public. A dense product UI will legitimately carry more sizes than a landing page. Re-derive your own ceiling from app screenshots of the references if you can get them, and expect the number to rise somewhat.</li>
+    <li><strong>Low distinct-value counts are necessary, not sufficient.</strong> A page with 8 sizes and 3 radii can still be dull. The counts catch drift; they cannot manufacture a point of view. That comes from P2 step 1.</li>
+    <li><strong>Lovable's enforcement is Enterprise-gated.</strong> Verify your tier before building a plan on it.</li>
+    <li><strong>The distant-donor evidence is contested.</strong> Chan/Dow/Schunn found nearer sources more beneficial in real design work. Hold your defence as a working assumption, not a proof.</li>
+    <li><strong>Conventions help less with conversion than with comfort.</strong> One study of 44 users across 1,000+ shopping sessions found no link between following placement conventions and selling more. Follow them because they're cheap, not because they're magic.</li>
+    <li><strong>Nobody will notice your craft consciously.</strong> Stanford's credibility work found "design look" the most-mentioned factor at 46.1% of comments, highest for finance at 54.6% — the closest analogue to selling numbers nobody can check. Nobody will ever tell you your tabular figures earned their trust. It shows up as conversion you can't attribute.</li>
+  </ul>
+
+  <hr>
+
+  <p>All of this is machinery for removing failure. The thing that makes a product unmistakable isn't in any of it — it's the answer to one question you have to sit with alone:</p>
+
+  <div class="law">
+    <span class="tag">The only question that matters</span>
+    <p>What does your buyer fear that every competitor's product is arranged to avoid mentioning?</p>
+  </div>
+
+  <p>Answer that honestly and the design follows. Skip it and you will build something that passes every gate on this page and still looks like everyone else — which is the specific failure this whole manual exists to prevent.</p>
+  <p>And take the number in §01 as the good news it is. Your competitors are shipping <code>neutral-500</code>. The bar is not high. It's just unoccupied.</p>
+</section>
+
+<footer>
+  The Design Compiler · Rev. 02 · 02 Aug 2026 · Six products measured live · Nine failures closed · Chart palette validated for CVD separation (ΔE 10.0 deutan light, 8.5 dark) · Verify Lovable tier and ship the false-green fix before Phase 3
+</footer>
+
+</div>

@@ -1,0 +1,7 @@
+# Browser automation session artifacts
+.playwright-mcp/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
