@@ -60,7 +60,9 @@
     font-size: clamp(1.75rem,5.2vw,2.9rem); line-height:1.08;
     letter-spacing:-.025em; text-wrap:balance; margin-bottom:1.1rem;
   }
-  .dek { font-size:1.0625rem; color: var(--ink-2); max-width:58ch; text-wrap:pretty; margin-bottom:2.75rem; }
+  /* .masthead scope is needed: .dek is the masthead's last child, so a bare
+     .dek loses to the p:last-child reset below and the rule collapses onto it. */
+  .masthead .dek { font-size:1.0625rem; color: var(--ink-2); max-width:58ch; text-wrap:pretty; margin-bottom:2.75rem; }
 
   .toc { margin-bottom:4.5rem; }
   .toc ol { list-style:none; border-top:1px solid var(--rule); padding-left:0; }
@@ -98,9 +100,12 @@
   .rail > .id { font-family:var(--mono); font-size:.75rem; letter-spacing:.06em; color:var(--accent); padding-top:.15rem; align-self:start; }
   .rail.bad > .id { color:var(--danger); }
   .rail > .body > :first-child { margin-top:0; }
+  /* grid items default to min-width:auto and refuse to shrink below their
+     content; the 34rem tables inside would otherwise widen the track. */
+  .rail > .body { min-width:0; }
   .rail h3 { margin-top:0; margin-bottom:.6rem; }
   @media (max-width:720px) {
-    .rail { grid-template-columns:1fr; gap:.4rem; }
+    .rail { grid-template-columns:minmax(0,1fr); gap:.4rem; }
     :root { --gutter:0rem; }
     .toc a { grid-template-columns:2.75rem 1fr; }
   }
