@@ -633,16 +633,16 @@
   </div>
 
   <h3>Tier 1 — deterministic. No taste, no model.</h3>
-  <p>Because judgement is unreliable, measurement carries the load. Run the §01 extraction on your own page as a gate:</p>
+  <p>Because judgement is unreliable, measurement carries the load. The primary gate is token purity — everything else is secondary:</p>
   <div class="tw">
     <table>
       <thead><tr><th>Gate</th><th>Threshold</th></tr></thead>
       <tbody>
-        <tr><td>Distinct font sizes</td><td class="yes">≤ 12 &nbsp;<span style="color:var(--ink-3)">(Ramp 11 · Mercury 12 · Peec 21)</span></td></tr>
-        <tr><td>Distinct radii</td><td class="yes">≤ 6 &nbsp;<span style="color:var(--ink-3)">(Ramp 5 · Mercury 6 · Peec 33)</span></td></tr>
+        <tr><td><strong>Token audit</strong></td><td class="yes"><strong>0 violations — the ship gate.</strong> Every colour, spacing, radius and size in shipped code resolves to a token. Exit 1 in CI. Off-the-shelf: <code>eslint-plugin-design-tokens</code>, Atlassian's <code>eslint-plugin-design-system</code>, <code>eslint-plugin-panda</code>, <code>stylelint-plugin-mozilla</code></td></tr>
+        <tr><td>Distinct font sizes</td><td>tripwire, not a gate — alarm on <em>delta</em> ("this PR added 3 sizes"), not an absolute count</td></tr>
+        <tr><td>Distinct radii</td><td>same. Radius count is the weaker of the two signals</td></tr>
         <tr><td>Type families</td><td>≤ 2</td></tr>
         <tr><td>Weights</td><td>≤ 3, and at least one non-standard if variable</td></tr>
-        <tr><td>Token purity</td><td>zero hardcoded hex or font-family in any component</td></tr>
         <tr><td>Detector scan</td><td>0 findings on the <strong>running URL</strong>, or waived in writing</td></tr>
         <tr><td>Horizontal scroll</td><td>none at 320 / 390 / 768 / 1440 / 1920</td></tr>
         <tr><td>LCP · CLS · INP</td><td>&lt; 2.5 s · &lt; 0.1 · &lt; 200 ms</td></tr>
