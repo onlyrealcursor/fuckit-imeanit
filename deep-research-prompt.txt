@@ -1,431 +1,437 @@
 ================================================================================
-DEEP RESEARCH BRIEF — v0, LOVABLE, CLAUDE DESIGN
-Getting three AI build tools to produce non-default, system-bound, agency-grade UI
-Prepared 03 Aug 2026 · for claude.ai Deep Research (Opus, max effort)
+DEEP RESEARCH BRIEF — v2
+BINDING v0, LOVABLE AND CLAUDE DESIGN TO ONE DESIGN SYSTEM
+The adherence problem: making AI build tools emit OUR system, not the framework's
+03 Aug 2026 · claude.ai Deep Research · Opus, max effort
 ================================================================================
 
-HOW TO USE THIS BRIEF
----------------------
-Section 1 tells you what we're building and what decision this research feeds.
-Section 2 lists what I have ALREADY VERIFIED — do not spend budget re-deriving
-these. Instead: confirm, correct, or extend each one, and flag anything that has
-changed or that I got wrong. Several of them I could not fully verify and have
-marked accordingly; those are high priority.
-Sections 3–6 are the questions, prioritised P0 / P1 / P2.
-Section 7 invites you to answer questions I did not know to ask.
-Section 8 sets source standards. Section 9 sets the output format.
+0 · READ THIS FIRST — WHAT MAKES THIS BRIEF DIFFERENT
+================================================================================
 
-If you must trade coverage for depth, go deep on the P0 items and say explicitly
-what you dropped. A shallow answer to everything is worse than a rigorous answer
-to the things that change what we build.
+Most research briefs ask questions the author could have answered themselves. We
+already did that pass. Section 2 is the resulting frontier: everything we have
+resolved from primary sources, so you spend zero budget re-deriving it.
+
+More importantly, we have discovered that a large share of what we need to know
+IS NOT PUBLICLY DOCUMENTED. So this brief classifies every question by how it can
+be resolved:
+
+    CLASS A — SEARCHABLE     A public answer exists. Find it.
+    CLASS B — SYNTHESIZABLE  No single source answers it; reason across sources.
+    CLASS C — ONLY TESTABLE  No public answer exists. Design the experiment.
+
+Your single most valuable contribution is correctly sorting our questions into
+those three buckets and refusing to fake bucket C. If the honest answer is
+"nobody has published this, here is the 40-minute test that settles it," that is
+a BETTER result than a confident synthesis of blog posts. We will run the tests.
+
+Do not pad. A rigorous answer to twelve things beats a survey of forty.
 
 
 ================================================================================
-1 · CONTEXT AND THE DECISION THIS FEEDS
+1 · THE DECISION, AS FALSIFIABLE HYPOTHESES
 ================================================================================
 
 WHAT WE ARE BUILDING
-A B2B SaaS product in Generative Engine Optimisation (GEO) — tracking how brands
-appear inside AI-generated answers across ChatGPT, Claude, Perplexity, Gemini and
-AI Overviews. Two surfaces: a dense product application (dashboards, prompt
-tables, model breakdowns, source/citation lists, long-form generated answer text,
-and a "provenance" screen that explains WHY visibility changed) and a marketing
-site. Small team. Established competitors include Profound, Peec AI, Otterly,
-Scrunch.
+A B2B SaaS product in Generative Engine Optimisation — tracking brand visibility
+inside AI-generated answers (ChatGPT, Claude, Perplexity, Gemini, AI Overviews).
+Two surfaces: a dense product app (dashboards, prompt tables, model breakdowns,
+citation/source lists, long-form generated answer text, and a "provenance" screen
+explaining WHY visibility changed) and a marketing site. Small team. Competitors:
+Profound, Peec AI, Otterly, Scrunch.
 
-THE STRATEGIC PROBLEM
-Our category has converged visually. I measured this directly on 02 Aug 2026 by
-extracting computed styles from live homepages:
+WHY ADHERENCE IS THE WHOLE PROBLEM
+We measured our category on 02 Aug 2026 by extracting computed styles from live
+homepages (first 4,000 rendered elements, non-zero bounding boxes, desktop, DPR
+1.25 — sub-pixel border artefacts discarded):
 
-  Peec AI    — Geist + Inter, 21 distinct font sizes, 33 distinct border radii,
-               and its most-used colours are Tailwind defaults UNMODIFIED:
-               rgb(34,197,94) = green-500, rgb(23,23,23) = neutral-900,
-               rgb(115,115,115) = neutral-500
-  Profound   — Inter only, pure #000 canvas, 8px radius on 95 elements,
-               accent #05DF72, 20 distinct font sizes, 10 distinct radii
+    Peec AI   Geist+Inter · 21 distinct font sizes · 33 distinct radii ·
+              most-used colours are UNMODIFIED Tailwind defaults:
+              rgb(34,197,94)=green-500, rgb(23,23,23)=neutral-900,
+              rgb(115,115,115)=neutral-500
+    Profound  Inter only · #000 canvas · 8px radius on 95 elements ·
+              accent #05DF72 · 20 sizes · 10 radii
 
-Against world-class references measured the same way:
+    Ramp      TWK Lausanne · ONE weight (400) across 1,337 elements ·
+              11 sizes · 5 radii · colours authored in lab()/oklab()
+    Mercury   custom "Arcadia" · weights 360/400/420/480/530 (non-standard
+              variable-axis positions) · 12 sizes · 6 radii
+    Stripe    Söhne only · 2 weights (300/400) · 15 sizes · 8 radii
+    Linear    Inter + licensed Berkeley Mono · weights 300/400/510/590 ·
+              16 sizes · 14 radii · elevation via rgba(255,255,255,.05)
+              surface steps, not shadow
 
-  Ramp       — TWK Lausanne, ONE font weight (400) across 1,337 elements,
-               11 distinct font sizes, 5 distinct radii, colours authored in
-               lab() and oklab()
-  Mercury    — custom typeface "Arcadia", weights 360/400/420/480/530
-               (non-standard variable-axis positions), 12 sizes, 6 radii
-  Stripe     — Söhne only, 2 weights (300/400), 15 sizes, 8 radii
-  Linear     — Inter + licensed Berkeley Mono, weights 300/400/510/590,
-               16 sizes, 14 radii, elevation via rgba(255,255,255,.05)
-               surface steps rather than shadow
+The category has converged on the exact default these tools emit. So the entire
+question is: can we make them emit OUR system instead, reliably, over months?
 
-Method caveat: measured at devicePixelRatio 1.25, first 4,000 rendered elements
-with non-zero bounding boxes, desktop viewport, homepages only. Sub-pixel border
-values in that data are DPR artefacts and were discarded.
+TEST THESE SIX HYPOTHESES. Attack them. We would rather be wrong now.
 
-So the problem is precise: the three tools below all default toward
-React + Tailwind + shadcn, which is the exact aesthetic our category has already
-saturated. We need them producing OUR system, not the framework's.
+  H1  A hosted, machine-readable system (registry / manifest / MCP) produces
+      materially higher token adherence than prose instructions of equivalent
+      information content.
+      → If false, we are over-engineering and should just write better prompts.
 
-THE DECISION THIS RESEARCH FEEDS
-We intend to treat the tools as interchangeable BACKENDS emitting one design
-system, rather than as independent designers. Specifically we plan to:
-  (a) express the design system once, machine-readably, as the single source of
-      truth (current hypothesis: a shadcn `registry:base` item hosted as JSON);
-  (b) bind all three tools to it so none can invent a token;
-  (c) generate 2–3 candidate compositions per novel screen and select ONE whole
-      winner — never splice outputs together;
-  (d) enforce with deterministic checks rather than judgement.
+  H2  Three-layer token indirection (upstream → project alias with fallback →
+      components reference only the alias) structurally prevents value
+      fabrication better than a flat token set.
+      → Source: Pandya, see §2. Case study claims 418 hardcoded values → 0.
+        Is the mechanism real or is the audit script doing all the work?
 
-Your research should tell us whether that architecture is correct, where it
-breaks, and what the highest-leverage setup is for each tool. If you conclude the
-architecture is wrong, say so plainly and say what beats it.
+  H3  v0's Design Systems 2.0 enforces harder than Lovable's Knowledge Base or
+      Claude Design's import, because its stated contract is refusal
+      ("if a token cannot be verified, v0 should not use it").
+      → We suspect this is true and undertested. See C-1.
 
+  H4  Distinct-font-size count and distinct-radius count, extracted from computed
+      styles, are a valid proxy for design coherence, with a world-class band of
+      roughly 11–16 sizes and 5–8 radii.
+      → We invented this metric. It may be naive. See E-3.
 
-================================================================================
-2 · ALREADY ESTABLISHED — VERIFY, CORRECT, OR EXTEND. DO NOT RE-DERIVE.
-================================================================================
+  H5  Running three generators and selecting one whole winner beats running one
+      generator with a stronger evaluation loop, at equal total effort.
+      → WE SUSPECT THIS IS FALSE. Best-of-N literature says N=1→2 captures most
+        of the gain and N=3 about 88%, with returns marginal after. If two tools
+        or even one is correct, telling us saves weeks. Please try to kill this.
 
-Each item is tagged [V] verified against primary source, or [U] unverified /
-partial / inferred. The [U] items are high priority.
-
-v0 (VERCEL)
-  [V] Design Systems 2.0 stores a design system as a `v0.json` with
-      referenceWorkspace.sources (max 3 read-only GitHub repos),
-      environment.providers, and a `starter` that REPLACES the default
-      shadcn/Tailwind scaffold. Documented behaviour: "If a component, prop, or
-      token cannot be verified from the sources, v0 should not use it."
-  [V] Attachable programmatically via API v2:
-      skills: [{ type: 'memory', scope: 'team' | 'user', skillName: '<slug>' }]
-      on chats.create() and messages.send().
-  [V] File locking exists ONLY through the SDK — `locked: true` per file, or
-      `lockAllFiles: true` on repo/zip import. Locked files remain readable as
-      context but cannot be modified. The web UI has no equivalent.
-  [V] Claude Code is a pre-installed agent inside the v0 sandbox — run `claude`
-      in the project terminal. Disabled by default on Enterprise.
-  [V] Its system prompt already constrains taste: "ALWAYS use exactly 3-5 colors
-      total", "ALWAYS limit to maximum 2 font families total", avoid
-      purple/violet unless requested, never emoji as icons, never direct
-      `text-white` / `bg-black`, prefer flexbox over grid, mobile-first.
-  [U] "Instructions" are reusable saved prompts applied on demand. I could NOT
-      determine: scope levels, precedence when several apply, character limits,
-      or how they interact with a design system skill. — SEE Q-A4
-  [U] Design Mode edits typography, colour, margin/padding, border, opacity,
-      radius, shadow and text content, and surfaces Tailwind-compatible values.
-      Docs did NOT state whether edits persist to source or how they interact
-      with semantic tokens. — SEE Q-A5
-  [U] Legacy registry flow: customise Vercel's Registry Starter Template,
-      edit tokens.css keeping variable names unchanged, set baseUrl in
-      registry.json, then "Open in v0". Unclear how this now relates to
-      Design Systems 2.0, or which to use. — SEE Q-A2
-
-LOVABLE
-  [V] Stack: React, Vite, Tailwind, TypeScript, shadcn/ui, Radix.
-  [V] The formal Design Systems feature — component-usage enforcement, raw-colour
-      flagging, inline-style detection, versioned updates, npm/Git/private
-      package import — is ENTERPRISE PLAN ONLY. Free, Pro, Teams and Business
-      do not have it.
-  [V] Its system prompt is token-first by design: "DO NOT use direct colors like
-      text-white, text-black, bg-white, bg-black... Everything must be themed via
-      the design system"; "NEVER write custom styles in components"; colours
-      defined in index.css as HSL and consumed via tailwind.config.ts; and a
-      first-message protocol that says to implement STARTING WITH the design
-      system, editing tailwind.config.ts and index.css first.
-  [V] No native file locking. Protection is verbal only ("do not modify X").
-  [V] Modes: Chat (diagnosis, no code changes), default/agent (implementation),
-      Plan Mode (review before writing). "Diff & Select" scopes edits.
-  [U] Knowledge Base structure, size limits, and whether it is injected on every
-      turn or only at session start. — SEE Q-B2
-  [U] What the Themes panel actually controls at token level, and whether it
-      writes to index.css or a separate layer. — SEE Q-B3
-  [U] Whether connecting a public GitHub repo "by prompt" copies files once or
-      maintains a live reference. — SEE Q-B4
-
-CLAUDE DESIGN (ANTHROPIC)
-  [V] Launched 17 Apr 2026; major update 17 Jun 2026 adding design-system import
-      from GitHub repos / design files / uploads, direct canvas editing, and
-      Claude Code integration.
-  [V] It checks its own output against the imported design system and corrects
-      BEFORE displaying. Admins can approve and lock one system org-wide.
-  [V] `/design-sync` pulls the system into Claude Code; `/design` creates, edits
-      and syncs design projects from the terminal. Handoff runs both directions
-      and design→code continues from existing work rather than restarting from
-      screenshots.
-  [V] Shares one usage pool with chat, Cowork and Claude Code.
-  [V] Exports to PDF, PPTX, standalone HTML, Canva; sends to Adobe, Base44,
-      Gamma, Lovable, Miro, Replit, Vercel, Wix. No native Figma export.
-  [U] Exactly what file formats/structures a "design system" import accepts, and
-      whether a shadcn registry.json / registry:base item is a valid input.
-      — SEE Q-C1
-  [U] What "checks its output against the design system" means mechanically —
-      is it a model self-critique, or a deterministic validator? — SEE Q-C2
-
-CROSS-CUTTING
-  [V] shadcn's registry spec defines `registry:base` as "a custom style that
-      extends shadcn/ui and defines the full set of dependencies, CSS variables,
-      and configuration for a project." registry-item.json supports cssVars
-      (theme / light / dark), arbitrary `css` layers and utilities, a `font`
-      block with a weight array, dependencies, registryDependencies, and files
-      with target placeholders. Built with `shadcn build`, served at
-      /r/{name}.json, consumable by namespace (@brand=https://.../r/{name}.json)
-      and by "Open in v0".
-  [V] Research finding that shapes our evaluation design: zero-shot large
-      vision-language models perform CLOSE TO CHANCE at judging which of two UI
-      screenshots has better design quality (UIClip, Wu et al., UIST 2024).
-      Separately, multimodal models show strong human agreement on PAIRWISE
-      comparison but diverge significantly from humans on absolute scoring and
-      batch ranking.
-
-If any of the above is now WRONG or OUT OF DATE, correcting it is more valuable
-to us than any new finding. Say so loudly and early in your report.
+  H6  Splicing regions from multiple generated outputs into one page destroys
+      coherence, and selecting one whole output is strictly correct.
+      → Is there counter-evidence? Any documented successful compositing
+        workflow?
 
 
 ================================================================================
-3 · PART A — v0 (VERCEL)
+2 · THE FRONTIER — RESOLVED. DO NOT RE-DERIVE. CORRECT IF WRONG.
 ================================================================================
 
-P0 — these change our architecture
-  Q-A1  How reliably does Design Systems 2.0 actually constrain output? Find
-        practitioner reports, not marketing. Specifically: does v0 ever invent a
-        colour, spacing value, font or component that is not in the reference
-        sources? Under what conditions does the constraint leak — long chats,
-        novel component types, responsive variants, dark mode, charts, empty
-        states? What is the documented or observed failure mode?
-  Q-A2  Design Systems 2.0 vs the legacy registry approach: which should we use
-        in Aug 2026, and can they be combined? Does a `registry:base` item work
-        as a v0 reference source? Is "Open in v0" from a hosted registry
-        equivalent to attaching a design system skill, or weaker?
-  Q-A3  What is the complete, current v0.json schema? Every field, accepted
-        values, and defaults. Include anything undocumented that practitioners
-        have discovered.
-  Q-A4  "Instructions": full mechanics. Scope levels (user / project / chat),
-        precedence when multiple apply, character or token limits, and how they
-        interact with an attached design system skill — which wins on conflict?
-  Q-A5  Design Mode: do visual edits persist to source code, and as what — inline
-        styles, Tailwind classes, or token references? Does it respect semantic
-        tokens or does it hardcode values and thereby break token purity? This
-        determines whether we can let anyone touch it.
+Tags: [V] verified against primary source · [P] practitioner-reported ·
+[U] still unresolved after a full pass — these became the questions in §4.
 
-P1
-  Q-A6  Which models does v0 offer for generation as of Aug 2026, and is there
-        any evidence of differences in DESIGN quality (not code quality) between
-        them? How is the model selected, and can it be pinned via API?
-  Q-A7  Credit / cost economics: what does one realistic page cost end to end,
-        including iteration? What drives cost most? Any documented way to reduce
-        it that does not reduce quality?
-  Q-A8  API v2 vs v1 for orchestration: which should we build on, what are the
-        migration differences, rate limits, concurrency limits, and is there a
-        supported pattern for generating N candidate variants of one screen
-        programmatically and retrieving them for comparison?
-  Q-A9  Screenshot / Figma / image input: how faithfully does v0 reproduce an
-        uploaded design, and — importantly for us — does image input OVERRIDE an
-        attached design system? We need to know whether feeding a reference image
-        can contaminate a system-bound generation.
-  Q-A10 The current v0 system prompt. Mine may be stale. Retrieve the most recent
-        published version and diff it against the taste rules quoted in §2.
+--- v0 (VERCEL) -------------------------------------------------------------
+[V] Design Systems 2.0 = a `v0.json` with referenceWorkspace.sources (max 3
+    read-only GitHub repos), environment.providers, and a `starter` that REPLACES
+    the default shadcn/Tailwind scaffold. Stated contract: "If a component, prop,
+    or token cannot be verified from the sources, v0 should not use it."
+[V] Attachable via API v2: skills:[{type:'memory',scope:'team'|'user',
+    skillName:'<slug>'}] on chats.create() and messages.send().
+[V] File locking is SDK-ONLY: `locked:true` per file, or `lockAllFiles:true` on
+    repo/zip import. Locked files stay readable as context, cannot be modified.
+    The web UI has no equivalent.
+[V] Claude Code is pre-installed in the v0 sandbox — run `claude` in the project
+    terminal. Disabled by default on Enterprise.
+[V] Its system prompt already constrains taste: exactly 3-5 colours, max 2 font
+    families, avoid purple/violet unless requested, no emoji as icons, no direct
+    text-white/bg-black, flexbox over grid, mobile-first.
+[V] Instructions are ACCOUNT-scoped reusable saved prompts, toggled per-message
+    via checkboxes in the prompt bar. Two built-in presets: "Be Concise" and
+    "Plan Mode". Multiple can be active simultaneously.
+[P] Adherence demonstrably leaks. Vercel Community thread "V0 to respect existing
+    tokens + components" (raf.works) documents a user unable to make v0 honour an
+    existing token set and component library; Vercel staff responded with links
+    to docs and a walkthrough, and NO WORKING SOLUTION WAS PROVIDED IN THREAD. A
+    separate report states v0's "add to codebase" stopped including tokens,
+    causing errors.
+[U] Instruction PRECEDENCE and LIMITS — what wins when an Instruction conflicts
+    with an attached design system skill? Character/token cap? → A-1
+[U] Whether Design Mode edits persist to source, and as inline styles, Tailwind
+    classes, or token references. This decides whether anyone may touch it. → A-2
+[U] Whether a hosted `registry:base` works as a v0 reference source, and whether
+    "Open in v0" from a registry is equivalent to attaching a skill. → A-3
 
-P2
-  Q-A11 Can v0 be pushed off Tailwind/shadcn entirely — CSS Modules, vanilla-
-        extract, Panda, StyleX, Emotion? What breaks?
-  Q-A12 Documented gotchas, community-known failure modes, and things that
-        silently degrade over long sessions.
+--- LOVABLE ------------------------------------------------------------------
+[V] Stack: React, Vite, Tailwind, TypeScript, shadcn/ui, Radix.
+[V] The formal Design Systems feature (component-usage enforcement, raw-colour
+    flagging, inline-style detection, versioned updates, npm/Git/private import)
+    is ENTERPRISE ONLY. Free/Pro/Teams/Business do not have it.
+[V] Enterprise design systems live in a project-level `.lovable/` folder that
+    propagates to connected projects.
+[V] TOKEN DISCOVERY IS MECHANICAL AND NARROW: tokens are discovered from
+    TOP-LEVEL styling files only — CSS custom properties in src/index.css or
+    src/styles/tokens.css, a tailwind.config, or a theme/tokens source file.
+    "Component-local stylesheets buried deeper in the tree are not treated as the
+    token source." This is the single most actionable fact we have about Lovable.
+[V] Its system prompt is token-first by design: "DO NOT use direct colors like
+    text-white, text-black, bg-white, bg-black... Everything must be themed via
+    the design system"; "NEVER write custom styles in components"; HSL in
+    index.css consumed via tailwind.config.ts; first-message protocol says
+    implement STARTING WITH the design system, editing tailwind.config.ts and
+    index.css first.
+[V] No native file locking. Protection is verbal only.
+[V] Modes: Chat (no code changes), default/agent, Plan Mode. "Diff & Select"
+    scopes edits.
+[U] Knowledge Base size limit, injection cadence (every turn vs session start),
+    survival across context compaction, and ranking vs system prompt. → A-4
+[U] Which token layer the Themes panel writes to, and whether a theme set there
+    survives later generations. → A-5
+[U] Whether "connect a public GitHub repo by prompt" copies once or maintains a
+    live reference. → A-6
 
+--- CLAUDE DESIGN ------------------------------------------------------------
+[V] Launched 17 Apr 2026. Major update 17 Jun 2026: design-system import,
+    on-canvas editing, Claude Code integration.
+[V] Import accepts three sources: a GitHub repo (OAuth), a design file (Figma
+    export or equivalent), or raw upload (tokens, component specs, style guide).
+[P] It reads tokens.json, a Tailwind config, or a Storybook preview.js exporting
+    a theme. Recommended structure: one folder per component, machine-readable
+    JSON tokens, a `design-system-spec.json` manifest, and a `design-system.md`
+    at repo root documenting semantic intent per token and every component with
+    use case and variants.
+[V] Checks its own output against the imported system and corrects BEFORE
+    display. Admins can lock one approved system org-wide.
+[V] `/design-sync` pulls the system into Claude Code; `/design` creates/edits/
+    syncs from the terminal. Bidirectional; design→code continues from existing
+    work rather than restarting from screenshots. Each sync either reconciles or
+    surfaces a conflict for a human.
+[V] Shares one usage pool with chat, Cowork and Claude Code.
+[P] `VoltAgent/awesome-claude-design` ships 68 ready-made design systems in
+    DESIGN.md format.
+[U] Whether "checks its output against the system" is a deterministic validator
+    or model self-critique, and whether it is inspectable/configurable. → A-7
+[U] Whether a shadcn registry.json / registry:base is a valid import. → A-8
+[U] Handoff fidelity: does generated code use OUR components and tokens, or
+    re-implement visually similar markup? This is the difference between a useful
+    tool and a screenshot generator. → C-3
 
-================================================================================
-4 · PART B — LOVABLE
-================================================================================
+--- THE COMPETING ARCHITECTURES (we previously assumed one; there are at least 5)
+[V] 1. shadcn `registry:base` — "a custom style that extends shadcn/ui and
+       defines the full set of dependencies, CSS variables, and configuration."
+       registry-item.json supports cssVars (theme/light/dark), arbitrary css
+       layers/utilities, a `font` block with weight array, dependencies,
+       registryDependencies, files with target placeholders. `shadcn build` →
+       /r/{name}.json → namespace @brand=https://.../r/{name}.json. Consumable
+       by CLI, "Open in v0", MCP.
+[V] 2. Storybook MCP — `experimentalComponentsManifest` +
+       `experimentalCodeExamples` in .storybook/main.ts, then
+       `npx storybook add @storybook/addon-mcp`, then
+       `claude mcp add storybook-mcp`. Emits a Component Manifest: component
+       APIs with validated prop types, usage examples from stories, JSDoc, test
+       suites. Claim: agents parse interfaces, variants, tokens and examples in
+       "a fraction of the tokens" vs 50K-100K to load raw source. NO QUANTITATIVE
+       ADHERENCE DATA PUBLISHED. Hostable via Chromatic.
+[V] 3. llms.txt / llms-full.txt + an MCP doc server (mcpdoc) — repo/folder index
+       the agent uses to find current answers. Taiga UI ships llms-full.txt plus
+       an MCP server. Pattern: one llms.txt per internal library, one central
+       mcpdoc instance serving all.
+[P] 4. Spec files + three-layer token indirection (Pandya). Four layers:
+       (a) hierarchical markdown specs — foundations, token reference, components
+           in an 8-section template (metadata, overview, anatomy, tokens used,
+           props/API, states, examples, cross-refs), patterns;
+       (b) token indirection: upstream (--ds-text:#292A2E) → project alias with
+           fallback (--color-text: var(--ds-text,#292A2E)) → components reference
+           ONLY the alias. A closed value set;
+       (c) an audit script scanning for hardcoded values, suggesting token
+           replacements, exit code 1 for CI;
+       (d) upstream drift detection flagging affected specs on package updates.
+       Case study (Atlassian Atlaskit): 418 hardcoded values → 0 across 28 files,
+       230+ tokens mapped, 64 spec files, 39 upstream packages tracked.
+[V] 5. DTCG tokens compiled by Style Dictionary (v4, first-class DTCG) or
+       Terrazzo (only tool supporting the full DTCG format; Tailwind v4 theme
+       plugin).
 
-P0
-  Q-B1  Exact plan tiers, prices, and the true Enterprise threshold for Design
-        Systems as of Aug 2026. Is there any lower tier that gets partial
-        enforcement? What does Enterprise actually cost for a team of 2–5?
-  Q-B2  Knowledge Base: full mechanics. Where it lives, size/character limits,
-        whether it is injected every turn or only at session start, whether it
-        survives context compaction, and how it ranks against the system prompt
-        and the user prompt on conflict. Best documented structure for it.
-  Q-B3  Themes: exactly which token layer it writes to, whether it edits
-        index.css / tailwind.config.ts directly, and whether a theme set here
-        survives subsequent generations or gets overwritten.
-  Q-B4  WITHOUT Enterprise, what actually works to bind Lovable to an external
-        design system? Rank the options by observed reliability: seeding
-        index.css + tailwind.config.ts first, Knowledge Base instructions,
-        connecting a public GitHub repo by prompt, importing a component library
-        as npm dependency, GitHub two-way sync then editing outside Lovable.
-        Include practitioner evidence, not theory.
-  Q-B5  How do you stop Lovable overwriting your token files? Given there is no
-        file locking, what patterns do people actually use, and how well do they
-        hold over a long project?
+--- THE FAILURE TAXONOMY (this is what any solution must actually beat)
+[P] LLMs fail on design systems in four distinct ways:
+      (i)   FABRICATION — emit plausible values instead of tokens
+            (`padding:12px` where `--space-200` exists)
+      (ii)  NO CROSS-SESSION MEMORY — visual drift between sessions
+      (iii) DRIFT WITHIN a session
+      (iv)  CANNOT EXTRACT DESIGN INTENT — source reveals APIs but not
+            composition rules, spacing conventions, or component-selection logic
+    Note (iv) is the one no token file solves.
 
-P1
-  Q-B6  GitHub sync: is it genuinely bidirectional and safe? What happens if we
-        edit outside Lovable and it edits the same files? Any documented
-        conflict/corruption cases?
-  Q-B7  The current Lovable agent system prompt — retrieve the latest and diff
-        against the quotes in §2.
-  Q-B8  Credit economics and what burns them fastest.
-  Q-B9  Where is Lovable genuinely BEST? If its visual ceiling is lower than v0's
-        under constraint, what is it uniquely good at — Supabase wiring, auth,
-        multi-step flows, speed to clickable? We want to assign it a role, not
-        drop it.
+--- OFF-THE-SHELF ENFORCEMENT (we had planned to hand-roll this)
+[V] MetaMask `eslint-plugin-design-tokens` (rule: color-no-hex)
+[V] Atlassian: `eslint-plugin-design-system` ("ensure design token usage") and a
+    Stylelint design-system plugin
+[V] Mozilla `stylelint-plugin-mozilla` rule `no-base-design-tokens`
+[V] `eslint-plugin-panda` rule `no-hardcoded-color`
 
-P2
-  Q-B10 Documented failure modes, error loops, and the point at which people
-        abandon it for a real repo.
-
-
-================================================================================
-5 · PART C — CLAUDE DESIGN
-================================================================================
-
-P0
-  Q-C1  Design system import: exactly what does it accept? Directory structures,
-        file types, whether it reads a shadcn registry.json / registry:base,
-        Tailwind config, CSS custom properties, Storybook, Figma files, or plain
-        documentation. What does it do with each? Give the highest-fidelity
-        input format.
-  Q-C2  "Checks its output against the design system and corrects before showing
-        you" — what is this mechanically? Model self-critique, a deterministic
-        validator, or a retrieval check? How reliable is it, and can we see or
-        configure the check?
-  Q-C3  `/design-sync` and `/design`: complete semantics. What syncs, in which
-        direction, at what granularity (whole project vs per component), what
-        happens on conflict, and whether the sync is lossy.
-  Q-C4  Fidelity of the design→code handoff into Claude Code. Does the generated
-        code use our components and tokens, or does it re-implement visually
-        similar markup? This is the difference between the tool being useful and
-        being a screenshot generator.
-
-P1
-  Q-C5  What exactly does canvas editing write? Absolute positions, or structured
-        layout? Does hand-editing on canvas produce code we would accept?
-  Q-C6  How does Claude Design differ from Artifacts in capability and output —
-        and is there any case where Artifacts is the better tool?
-  Q-C7  Usage economics: it shares a pool with chat, Cowork and Claude Code.
-        What burns the pool fastest and how do heavy users manage it?
-  Q-C8  Any documented limits: project size, number of screens, component count,
-        export fidelity.
-
-P2
-  Q-C9  Current known bugs, limitations, and roadmap signals.
-
-
-================================================================================
-6 · PART D — CROSS-CUTTING AND COMPARATIVE
-================================================================================
-
-P0
-  Q-D1  THE CENTRAL QUESTION. Given identical, heavily-constrained input — the
-        same design system, the same brief, the same acceptance criteria — which
-        of the three produces output that deviates LEAST from the system, and
-        which produces the best composition? Find any head-to-head evidence.
-        If none exists, say so and design the experiment we should run.
-  Q-D2  What is the single highest-fidelity interchange format across all three?
-        Our hypothesis is a hosted shadcn registry. Is there something better —
-        DTCG tokens via Style Dictionary or Terrazzo, an npm package, a Git repo,
-        Storybook? Rank by how much survives the round trip.
-  Q-D3  Has anyone documented running two or more of these in parallel on the
-        same brief and selecting between outputs? What did they learn? What
-        broke?
-  Q-D4  What do practitioners who ship genuinely high-craft UI with these tools
-        actually do differently? Not "prompt better" — concrete setup, file
-        structure, guardrails, and the point at which they stop using the tool
-        and hand-write. Prioritise people who ship product UI, not landing pages.
-
-P1
-  Q-D5  Where is each tool's real ceiling? Name the specific things that force a
-        drop to hand-coding — dense virtualised tables, charts, complex focus
-        management, animation choreography, accessibility of custom widgets?
-  Q-D6  Is three tools actually justified? Compare the marginal value of a third
-        generator against spending the same effort on more iterations with one
-        tool plus a stronger evaluation loop. Note: the best-of-N literature
-        suggests N=1→2 captures most of the gain and N=3 about 88% of the
-        maximum, with returns going marginal after — does that hold here?
-  Q-D7  Evaluation: beyond UIClip and Aalto Interface Metrics (AIM), what
-        runnable tooling exists in 2026 for objectively assessing generated UI
-        quality — visual regression, design-token linting, computational
-        aesthetics, accessibility scoring? What do serious teams use?
-
-P2
-  Q-D8  Typeface licensing for a small startup: realistic all-in cost for a
-        distinctive variable face with tabular figures, licensed for web + app.
-        Concrete numbers for Klim (Söhne), Weltkern (TWK Lausanne), Berkeley
-        Mono, Commercial Type, Dinamo, and the strongest genuinely-free
-        alternatives that are NOT Inter, Geist, Space Grotesk or DM Sans.
-        Note self-hosting requirements and whether variable axes are included.
+--- THE EVALUATION GAP
+[V] Zero-shot large VLMs perform CLOSE TO CHANCE at judging which of two UI
+    screenshots has better design quality (UIClip, Wu et al., UIST 2024).
+    Multimodal models show strong human agreement on PAIRWISE comparison but
+    diverge significantly on absolute scoring and batch ranking.
+[V] EVERY published comparison of these tools (Lovable vs Bolt vs v0 vs Replit vs
+    Base44 etc.) tests UNCONSTRAINED generation — "build a CRM", "build a
+    prototype". WE FOUND NO BENCHMARK OF DESIGN-SYSTEM ADHERENCE UNDER
+    CONSTRAINT. That absence is the central finding driving §4 Class C.
 
 
 ================================================================================
-7 · PART E — WHAT AM I NOT ASKING?
+3 · WHAT WOULD CHANGE OUR MIND
 ================================================================================
 
-Answer these in your own words. They matter as much as anything above.
+Stated in advance so you know what evidence is decision-relevant.
 
-  Q-E1  What is the most important question about these three tools that this
-        brief FAILS to ask? Answer it.
-  Q-E2  What in Section 2 is wrong, stale, or misleading? Be blunt. A correction
-        is worth more to us than a new finding.
-  Q-E3  Is the "one system, three backends, select one whole winner" architecture
-        in §1 actually correct? Steelman the strongest case against it. If a
-        different architecture is better — one tool used deeply, or a component-
-        library-first approach, or abandoning these tools for a design engineer —
-        argue for it with evidence.
-  Q-E4  Is there a tool we should be using that is not on this list? Consider at
-        minimum: Magic Patterns, Subframe, Onlook, Tempo, Polymet, Figma Make,
-        Google Stitch, Builder.io, Anima, Locofy, Bolt, Replit, Base44. Only
-        recommend one if it beats an incumbent on a named dimension for DENSE
-        PRODUCT UI, not marketing pages.
-  Q-E5  Is our measurement approach in §1 sound? Counting distinct font sizes and
-        radii from computed styles as a proxy for design coherence — has anyone
-        published on this, is the 11–16 / 5–8 band defensible, and what are the
-        failure modes of the metric? What would you measure instead or in
-        addition? Note that we measured homepages, and our product is a dense
-        app, so we expect our own ceiling to be higher — how much higher?
-  Q-E6  What will bite us in three months that we cannot see now?
+  · If prose instructions match machine-readable binding on adherence → we drop
+    the registry/manifest layer entirely and save two weeks. (kills H1)
+  · If Lovable's non-Enterprise adherence is within ~15% of Enterprise → we skip
+    the upgrade.
+  · If one tool plus a strong evaluation loop matches three tools → we cut to one
+    and reinvest everything in evaluation. (kills H5)
+  · If our size/radius metric is shown unsound or trivially gameable → we replace
+    it and rewrite our ship gate.
+  · If Claude Design's handoff re-implements rather than reuses our components →
+    it becomes an exploration tool only, never a production path.
+  · If some architecture in §2 dominates registry:base on round-trip fidelity →
+    we rebuild the source of truth around it.
 
 
 ================================================================================
-8 · SOURCE STANDARDS
+4 · QUESTIONS, CLASSIFIED BY RESOLVABILITY
 ================================================================================
 
-  · Primary sources first: official docs, changelogs, API references, repo
-    source, published system prompts. Then practitioner writing with specifics.
-  · Treat aggregator/SEO listicles, affiliate "best tools 2026" roundups and
-    vendor marketing pages as near-worthless. Do not build conclusions on them.
-  · Date every claim. These products change monthly; a finding from Feb 2026 may
-    be dead. Flag anything older than three months as possibly stale.
-  · Distinguish clearly between: documented behaviour, observed practitioner
-    behaviour, and inference. Tag each claim [DOC] / [OBSERVED] / [INFERRED].
+--- CLASS A · SEARCHABLE — a public answer should exist ----------------------
+
+  A-1  v0 Instruction precedence and limits. What wins when a saved Instruction
+       conflicts with an attached design system skill, or with project context?
+       Any character/token cap? Do Instructions persist into API v2 calls?
+  A-2  v0 Design Mode write-back: do edits persist to source, and as inline
+       styles, Tailwind classes, or token references? Does it hardcode values and
+       thereby break token purity?
+  A-3  Does a hosted `registry:base` function as a v0 Design Systems 2.0
+       reference source? Is "Open in v0" from a registry equivalent to attaching
+       a skill, or weaker? Can the two be combined?
+  A-4  Lovable Knowledge Base: size limit, injection cadence, survival across
+       compaction, and precedence vs system prompt and user prompt.
+  A-5  Lovable Themes: which file/layer it writes, and whether a theme survives
+       subsequent generations.
+  A-6  Lovable "connect a public GitHub repo by prompt": one-time copy or live
+       reference? What happens on upstream change?
+  A-7  Claude Design's output check — deterministic validator or model
+       self-critique? Inspectable? Configurable? What does it do on failure?
+  A-8  Is a shadcn registry.json / registry:base a valid Claude Design import?
+       What is the single highest-fidelity import format, ranked against
+       tokens.json, Tailwind config, Storybook preview.js, and
+       design-system-spec.json?
+  A-9  Current plan tiers and prices for all three, dated. Lovable Enterprise
+       real cost for a 2–5 person team. What burns Claude Design's shared pool
+       fastest.
+  A-10 Retrieve the CURRENT published system prompts for v0 and Lovable and diff
+       them against the quotes in §2. Flag any change to the taste constraints.
+
+--- CLASS B · SYNTHESIZABLE — reason across sources ---------------------------
+
+  B-1  Rank the five architectures in §2 for OUR case (dense product UI, three
+       heterogeneous consumers, small team, months-long project) on: adherence
+       strength, setup cost, maintenance cost, cross-tool portability, and
+       resistance to all four failure modes in the taxonomy. Name a winner and a
+       runner-up and say what would flip them.
+  B-2  Failure mode (iv) — "cannot extract design intent; source reveals APIs but
+       not composition rules." Which architecture, if any, actually addresses
+       this? Our read is that tokens and manifests solve (i)–(iii) and NOTHING
+       solves (iv) except written prose specs. Is that right? If so, what is the
+       minimum viable spec format that transfers composition intent?
+  B-3  Given Lovable's token discovery is restricted to top-level files only,
+       what is the optimal non-Enterprise setup? Rank by observed reliability:
+       seeding index.css + tailwind.config.ts first, Knowledge Base rules,
+       connecting a public repo, importing a component library as an npm
+       dependency, GitHub two-way sync with edits made outside Lovable.
+  B-4  Assign each tool a role for our two surfaces, or argue one should be
+       dropped. Where is each genuinely best, and where is its ceiling — name the
+       specific things that force a drop to hand-coding (dense virtualised
+       tables, charts, focus management, animation choreography, accessible
+       custom widgets)?
+  B-5  Attack H5 with everything you have. At equal total effort, three
+       generators + selection vs one generator + a strong evaluation loop —
+       which wins for dense product UI, and what evidence exists either way?
+  B-6  Evaluation stack: given zero-shot VLMs are near chance on design quality,
+       what runnable 2026 tooling actually measures generated-UI quality?
+       Consider UIClip, Aalto Interface Metrics (AIM), visual regression,
+       token-lint plugins, accessibility scoring, computational aesthetics.
+       Assemble the minimum stack that gives an objective signal, and say what
+       remains irreducibly human.
+
+--- CLASS C · ONLY TESTABLE — design the experiment ---------------------------
+
+For each: confirm no public answer exists, then specify a test we can run —
+setup, procedure, what to measure, how long it takes, and the decision rule.
+Prefer tests under 60 minutes. State the expected result under each hypothesis so
+the test can actually discriminate.
+
+  C-1  THE ADHERENCE BENCHMARK. Identical system, identical brief, identical
+       acceptance criteria across v0, Lovable and Claude Design. Which deviates
+       least? Design a protocol with an objective adherence metric — we propose
+       counting off-token colours, off-scale font sizes, off-scale radii, and
+       non-system components in the emitted code. Critique that metric and
+       improve it.
+  C-2  THE LEAK PROFILE. Under what conditions does each tool's binding break?
+       Systematically vary: chat length, novel component types, responsive
+       variants, dark mode, charts, empty/error states, and explicit user
+       pressure ("just make it look nicer"). Which variable breaks it first?
+  C-3  HANDOFF FIDELITY. Does Claude Design → Claude Code reuse our components
+       and tokens, or re-implement lookalike markup? Design the diff test.
+  C-4  IMAGE CONTAMINATION. If a design system is attached AND a reference
+       screenshot is supplied, which wins? We need to know whether image input
+       can override a bound system, because our whole competitor-hygiene rule
+       depends on the answer.
+  C-5  DURABILITY. Does adherence decay over a long project — session 1 vs
+       session 20, same system? What is the decay curve and what arrests it?
+
+--- CLASS D · WHAT WE ARE NOT ASKING ------------------------------------------
+
+  D-1  What is the most important question about this problem that this brief
+       still fails to ask? Answer it.
+  D-2  What in §2 is wrong, stale, or misleading? Be blunt and lead with it.
+  D-3  Is there a sixth architecture, or a tool not on our list, that beats all
+       of these? Consider at minimum: Magic Patterns, Subframe, Onlook, Tempo,
+       Polymet, Figma Make, Google Stitch, Builder.io, Anima, Locofy, Bolt,
+       Replit, Base44 — but only recommend one if it wins on a NAMED dimension
+       for DENSE PRODUCT UI, not marketing pages.
+  D-4  H4: is our distinct-sizes/distinct-radii metric sound? Has anyone
+       published on computed-style counts as a coherence proxy? Is the 11–16 /
+       5–8 band defensible from six homepages? How is it gamed? We measured
+       marketing homepages but are building a DENSE APP — how much higher should
+       our own ceiling be, and on what basis?
+  D-5  What bites us in three months that we cannot currently see?
+
+
+================================================================================
+5 · SOURCE STANDARDS
+================================================================================
+  · Primary first: official docs, changelogs, API references, repo source,
+    published system prompts, forum threads with named staff replies.
+  · Aggregator listicles, affiliate "best AI tools 2026" roundups and vendor
+    marketing pages are near-worthless. Do not build conclusions on them.
+  · Date every claim. These products change monthly. Flag anything older than
+    three months as possibly stale.
+  · Tag each claim [DOC] / [OBSERVED] / [INFERRED]. Never let inference wear the
+    costume of documentation.
   · Where sources conflict, show both and say which you trust and why.
-  · If something cannot be determined from public sources, SAY SO explicitly
-    rather than filling the gap plausibly. "Not publicly documented" is a
-    genuinely useful answer and we will go test it ourselves.
-  · Pricing and plan tiers must be current and dated.
+  · "Not publicly documented" is a valuable answer. Say it plainly and move the
+    question to Class C. Do NOT fill gaps plausibly — a confident wrong answer
+    here costs us weeks.
+  · Prefer one practitioner who shipped and wrote up specifics over ten who
+    summarised the docs.
 
 
 ================================================================================
-9 · OUTPUT FORMAT
+6 · OUTPUT CONTRACT
 ================================================================================
 
-  1. CORRECTIONS FIRST — anything in Section 2 that is wrong or stale. Lead with
-     this even if the list is short.
-  2. THE FIVE THINGS THAT CHANGE WHAT WE BUILD — ranked, with the reasoning.
-  3. PER-TOOL SETUP PLAYBOOK — for each of v0, Lovable and Claude Design:
-       · the exact setup that maximises system adherence, step by step
-       · what to configure, in what order, and what to verify after each step
-       · the specific failure modes to watch for and how to detect them early
-       · the role this tool should play, and what it should NOT be used for
-       · a concrete test we can run in under 30 minutes to prove the binding
-         actually holds
-  4. THE INTERCHANGE DECISION — one recommended source-of-truth format, with the
-     runners-up and why they lost.
-  5. THE COMPARATIVE ANSWER to Q-D1, including the experiment design if no
-     head-to-head evidence exists.
-  6. ANSWERS TO PART E, in full. Do not compress these.
-  7. OPEN QUESTIONS — what remains genuinely unknown, and the cheapest test for
-     each. Include estimated cost and time.
-  8. SOURCE APPENDIX — every source, dated, with a one-line note on reliability.
+  1. CORRECTIONS — everything in §2 that is wrong or stale. Lead with this even
+     if short. This is the highest-value section.
+  2. HYPOTHESIS VERDICTS — H1 through H6, each marked SUPPORTED / REFUTED /
+     UNDETERMINED, with the evidence and its strength. Say plainly if H5 is
+     dead; we want to cut scope.
+  3. THE ARCHITECTURE DECISION — one recommended source of truth, the
+     runner-up, why it lost, and the migration cost if we chose wrong.
+  4. PER-TOOL PLAYBOOK — for v0, Lovable and Claude Design:
+        · exact setup maximising adherence, ordered, with a verification step
+          after each
+        · the assigned role, and what the tool must NOT be used for
+        · early-warning signs that binding has broken
+        · one test under 30 minutes that proves the binding holds
+  5. THE EXPERIMENT PACK — Class C written as runnable protocols with decision
+     rules, ordered by information gained per hour spent.
+  6. CLASS D ANSWERS in full. Do not compress these.
+  7. THE RESIDUAL — what remains genuinely unknown, with the cheapest test and
+     an estimated cost and time for each.
+  8. SOURCE APPENDIX — every source, dated, one line on reliability.
 
-Be concrete and quantitative wherever possible. Prefer a specific number with a
-caveat over a confident generality. If you disagree with our approach, say so
-directly — we would much rather be corrected now than after we have built on it.
+Be concrete and quantitative. Prefer a specific number with a caveat over a
+confident generality. If our architecture is wrong, say so in section 1 and
+argue the alternative — being corrected now is worth more to us than being
+agreed with.
 
 ================================================================================
-END OF BRIEF
+END
 ================================================================================
